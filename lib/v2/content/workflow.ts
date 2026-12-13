@@ -1,14 +1,15 @@
 import type { Challenge } from "../types";
 import type { WfStepDef, WorkflowLabConfig } from "../workflow";
 
-// Workflow Lab challenges. Events are invented practice data.
+// Workflow Lab challenges. Events are invented practice data. App names are
+// generic (Forms, Mail, Sheets, Team Chat, Clients, Calendar) on purpose.
 
 const FILTER: WfStepDef = { id: "filter", app: "filter", kind: "filter", label: "Filter", desc: "Only continue if a condition is true" };
 const FILTER2: WfStepDef = { id: "filter2", app: "filter", kind: "filter", label: "Second filter", desc: "Check another condition" };
 
 const formToSheet: WorkflowLabConfig = {
   kind: "workflow",
-  goal: "Every new sign-up lands in the Leads sheet with a tidy name and email. If the email isn't valid, don't add it: post it to #leads-review in Slack so a person can check.",
+  goal: "Every new sign-up lands in the Leads sheet with a tidy name and email. If the email isn't valid, don't add it: post it to #leads-review in Team Chat so a person can check.",
   trigger: {
     id: "form",
     app: "form",
@@ -16,6 +17,7 @@ const formToSheet: WorkflowLabConfig = {
     label: "New form entry",
     desc: "Someone fills in the sign-up form",
     outputs: ["name", "email", "company"],
+    place: "Sign-up form",
   },
   palette: [
     { id: "clean", app: "ai", kind: "ai", fn: "clean", label: "AI: clean up fields", desc: "Fix name casing, tidy the email, check it's valid", outputs: ["name", "email", "company", "emailValid"] },
@@ -24,17 +26,18 @@ const formToSheet: WorkflowLabConfig = {
       id: "sheet",
       app: "sheet",
       kind: "action",
-      label: "Add row to Leads sheet",
-      desc: "Google Sheets",
+      label: "Add row to Leads",
+      desc: "Sheets",
       target: "sheet",
+      place: "Leads",
       inputs: [
         { key: "name", label: "Name", required: true },
         { key: "email", label: "Email", required: true },
         { key: "company", label: "Company" },
       ],
     },
-    { id: "slack", app: "slack", kind: "action", label: "Post to #leads-review", desc: "Slack", target: "slack", inputs: [{ key: "message", label: "Message", required: true }] },
-    { id: "welcome", app: "email", kind: "action", label: "Send welcome email", desc: "Gmail", target: "email", inputs: [{ key: "to", label: "To", required: true }, { key: "body", label: "Body" }] },
+    { id: "slack", app: "slack", kind: "action", label: "Post to #leads-review", desc: "Team Chat", target: "slack", place: "#leads-review", inputs: [{ key: "message", label: "Message", required: true }] },
+    { id: "welcome", app: "email", kind: "action", label: "Send welcome email", desc: "Mail", target: "email", place: "Outbox", inputs: [{ key: "to", label: "To", required: true }, { key: "body", label: "Body" }] },
   ],
   events: [
     {
@@ -63,30 +66,31 @@ const formToSheet: WorkflowLabConfig = {
   hints: [
     "Raw form data is messy. Put an AI step right after the trigger to clean it.",
     "Map the sheet's Name and Email to the cleaned fields, not the raw trigger fields.",
-    "What happens when an email isn't valid? Add a filter on emailValid and send the 'no' path somewhere a human will see.",
+    "What happens when an email isn't valid? Add a filter on emailValid and send the 'no' path somewhere a person will see.",
   ],
   tightSteps: 4,
 };
 
 const inboxTriage: WorkflowLabConfig = {
   kind: "workflow",
-  goal: "Refund requests go to #refunds in Slack with a one-line summary. Normal questions get a polite draft reply sent back. Spam gets nothing.",
+  goal: "Refund requests go to #refunds in Team Chat with a one-line summary. Normal questions get a polite draft reply sent back. Spam gets nothing.",
   trigger: {
     id: "inbox",
     app: "inbox",
     kind: "trigger",
     label: "New email in support inbox",
-    desc: "Gmail",
+    desc: "Mail",
     outputs: ["from", "subject", "body"],
+    place: "support@",
   },
   palette: [
     { id: "classify", app: "ai", kind: "ai", fn: "classify", label: "AI: classify the email", desc: "Label it refund, question or spam, plus a one-line summary", outputs: ["category", "summary"] },
     { id: "draft", app: "ai", kind: "ai", fn: "draft", label: "AI: draft a reply", desc: "Write a short, polite reply", outputs: ["reply"] },
     FILTER,
     FILTER2,
-    { id: "refunds", app: "slack", kind: "action", label: "Post to #refunds", desc: "Slack", target: "slack", inputs: [{ key: "message", label: "Message", required: true }] },
-    { id: "reply", app: "email", kind: "action", label: "Send reply", desc: "Gmail", target: "email", inputs: [{ key: "to", label: "To", required: true }, { key: "body", label: "Body", required: true }] },
-    { id: "log", app: "sheet", kind: "action", label: "Log to sheet", desc: "Google Sheets", target: "sheet", inputs: [{ key: "subject", label: "Subject" }] },
+    { id: "refunds", app: "slack", kind: "action", label: "Post to #refunds", desc: "Team Chat", target: "slack", place: "#refunds", inputs: [{ key: "message", label: "Message", required: true }] },
+    { id: "reply", app: "email", kind: "action", label: "Send reply", desc: "Mail", target: "email", place: "Outbox", inputs: [{ key: "to", label: "To", required: true }, { key: "body", label: "Body", required: true }] },
+    { id: "log", app: "sheet", kind: "action", label: "Log to Support log", desc: "Sheets", target: "sheet", place: "Support log", inputs: [{ key: "subject", label: "Subject" }] },
   ],
   events: [
     {
@@ -119,6 +123,159 @@ const inboxTriage: WorkflowLabConfig = {
   tightSteps: 6,
 };
 
+const billsWithApproval: WorkflowLabConfig = {
+  kind: "workflow",
+  goal: "Supplier invoices arrive in the accounts inbox. Normal ones go straight into the Bills sheet. Anything risky (a big amount, no amount, or changed bank details) must wait for a person in #finance-approvals instead.",
+  trigger: {
+    id: "inbox",
+    app: "inbox",
+    kind: "trigger",
+    label: "New email in accounts inbox",
+    desc: "Mail",
+    outputs: ["from", "subject", "body"],
+    place: "accounts@",
+  },
+  palette: [
+    { id: "invoice", app: "ai", kind: "ai", fn: "invoice", label: "AI: read the invoice", desc: "Pull out vendor, amount, due date and flag anything risky", outputs: ["vendor", "amount", "due", "invoice", "needsReview", "reason"] },
+    { id: "draft", app: "ai", kind: "ai", fn: "draft", label: "AI: draft a reply", desc: "Write a short, polite reply", outputs: ["reply"] },
+    FILTER,
+    {
+      id: "bills",
+      app: "sheet",
+      kind: "action",
+      label: "Add bill to Bills",
+      desc: "Sheets",
+      target: "sheet",
+      place: "Bills",
+      inputs: [
+        { key: "vendor", label: "Vendor", required: true },
+        { key: "amount", label: "Amount", required: true },
+        { key: "due", label: "Due" },
+        { key: "invoice", label: "Invoice #" },
+      ],
+    },
+    { id: "approve", app: "slack", kind: "action", label: "Ask in #finance-approvals", desc: "Team Chat", target: "slack", place: "#finance-approvals", inputs: [{ key: "message", label: "Message", required: true }] },
+    { id: "replyBack", app: "email", kind: "action", label: "Reply to sender", desc: "Mail", target: "email", place: "Outbox", inputs: [{ key: "to", label: "To", required: true }, { key: "body", label: "Body" }] },
+  ],
+  events: [
+    {
+      id: "e1",
+      title: "Paper & Co invoice",
+      data: { from: "Paper & Co <billing@paperco.com>", subject: "Invoice INV-2041", body: "Hello, please find invoice INV-2041 for $312.50, due by March 14. Thanks!" },
+      expectFire: ["bills"],
+      expectValues: { "bills.amount": { equals: "312.50" }, "bills.vendor": { equals: "Paper & Co" } },
+    },
+    {
+      id: "e2",
+      title: "Cloudline renewal",
+      data: { from: "Cloudline <ar@cloudline.io>", subject: "Invoice INV-7781: annual renewal", body: "Your annual plan renews at $4,800.00, due on April 2." },
+      expectFire: ["approve"],
+      expectValues: { "approve.message": { nonEmpty: true } },
+    },
+    {
+      id: "e3",
+      title: "Hidden email",
+      hidden: true,
+      data: { from: "Paper & Co <billing@paperco-payments.net>", subject: "Invoice INV-2042 (updated)", body: "Our bank details have changed. Please pay $298.00 to the new account below, due by March 20." },
+      expectFire: ["approve"],
+      expectValues: { "approve.message": { nonEmpty: true } },
+    },
+    {
+      id: "e4",
+      title: "Hidden email",
+      hidden: true,
+      data: { from: "Brightline Cleaning <office@brightline.co>", subject: "This month's invoice", body: "Hi, invoice attached as discussed. Have a good week." },
+      expectFire: ["approve"],
+      expectValues: { "approve.message": { nonEmpty: true } },
+    },
+  ],
+  hints: [
+    "The amount and vendor are buried in the email text. An AI step can pull them out and flag what looks risky.",
+    "Make sure the Bills columns get the extracted values, and that only one path fires for each email.",
+    "Your samples pass, but think about the invoices you'd least want paid automatically. Where does each of those end up?",
+  ],
+  tightSteps: 4,
+};
+
+const clientOnboarding: WorkflowLabConfig = {
+  kind: "workflow",
+  goal: "When a new client fills in the form: add them to Clients, send a welcome email, and book a kickoff call on their start date. If their email looks wrong, do none of that: post to #sales-review so someone can follow up.",
+  trigger: {
+    id: "form",
+    app: "form",
+    kind: "trigger",
+    label: "New client form",
+    desc: "A new client fills in the onboarding form",
+    outputs: ["name", "email", "company", "plan", "start"],
+    place: "Client onboarding",
+  },
+  palette: [
+    { id: "tidy", app: "ai", kind: "ai", fn: "onboard", label: "AI: tidy client details", desc: "Fix casing, tidy the email, check it's valid", outputs: ["name", "email", "company", "plan", "kickoff", "emailValid"] },
+    FILTER,
+    {
+      id: "crm",
+      app: "crm",
+      kind: "action",
+      label: "Add to Clients",
+      desc: "Clients",
+      target: "crm",
+      place: "Clients",
+      inputs: [
+        { key: "name", label: "Name", required: true },
+        { key: "email", label: "Email", required: true },
+        { key: "company", label: "Company" },
+        { key: "plan", label: "Plan" },
+      ],
+    },
+    { id: "welcome", app: "email", kind: "action", label: "Send welcome email", desc: "Mail", target: "email", place: "Outbox", inputs: [{ key: "to", label: "To", required: true }, { key: "name", label: "Name" }] },
+    {
+      id: "kickoff",
+      app: "calendar",
+      kind: "action",
+      label: "Book kickoff call",
+      desc: "Calendar",
+      target: "calendar",
+      place: "Kickoffs",
+      inputs: [
+        { key: "title", label: "Title", required: true },
+        { key: "date", label: "Date", required: true },
+        { key: "guest", label: "Guest", required: true },
+      ],
+    },
+    { id: "review", app: "slack", kind: "action", label: "Post to #sales-review", desc: "Team Chat", target: "slack", place: "#sales-review", inputs: [{ key: "message", label: "Message", required: true }] },
+  ],
+  events: [
+    {
+      id: "e1",
+      title: "Northwind signs up",
+      data: { name: " amara OKAFOR", email: "Amara@Northwind.co ", company: "northwind", plan: "team", start: "Monday, May 4" },
+      expectFire: ["crm", "welcome", "kickoff"],
+      expectValues: { "crm.name": { equals: "Amara Okafor" }, "welcome.to": { equals: "amara@northwind.co" }, "kickoff.guest": { equals: "amara@northwind.co" }, "kickoff.date": { contains: "May 4" } },
+    },
+    {
+      id: "e2",
+      title: "Lumen Studio signs up",
+      data: { name: "theo grant", email: "theo@lumen.studio", company: "LUMEN studio", plan: "starter", start: "Tuesday, May 12" },
+      expectFire: ["crm", "welcome", "kickoff"],
+      expectValues: { "crm.company": { equals: "Lumen Studio" }, "kickoff.date": { contains: "May 12" } },
+    },
+    {
+      id: "e3",
+      title: "Hidden entry",
+      hidden: true,
+      data: { name: "dana ross", email: "dana@@brightpath", company: "BrightPath", plan: "team", start: "Friday, May 8" },
+      expectFire: ["review"],
+      expectValues: { "review.message": { nonEmpty: true } },
+    },
+  ],
+  hints: [
+    "Clean the details first, so every app gets tidy data and you know whether the email is real.",
+    "Each app needs the right field: the calendar wants a date and a guest email, the Clients list wants the tidy name.",
+    "What should happen when the email is broken? Nothing should reach the client, and a person should hear about it.",
+  ],
+  tightSteps: 6,
+};
+
 export const WORKFLOW_CHALLENGES: Challenge[] = [
   {
     slug: "form-to-sheet",
@@ -131,12 +288,13 @@ export const WORKFLOW_CHALLENGES: Challenge[] = [
     minutes: 6,
     minutesBack: 120,
     lesson: { track: "automation", module: "lead-capture-automation" },
+    concepts: ["data-mapping", "ai-step", "trigger", "conditions", "human-check"],
     config: formToSheet,
   },
   {
     slug: "inbox-triage",
     title: "Triage a support inbox",
-    brief: "Route refunds to Slack, reply to questions, ignore spam.",
+    brief: "Route refunds to the team, reply to questions, ignore spam.",
     lab: "workflow",
     move: "automate",
     level: 4,
@@ -144,6 +302,35 @@ export const WORKFLOW_CHALLENGES: Challenge[] = [
     minutes: 7,
     minutesBack: 180,
     lesson: { track: "automation", module: "ai-in-workflows" },
+    concepts: ["conditions", "ai-step", "data-mapping", "error-handling"],
     config: inboxTriage,
+  },
+  {
+    slug: "bills-with-approval",
+    title: "Invoices into the books, safely",
+    brief: "Log normal invoices automatically and hold risky ones for a person.",
+    lab: "workflow",
+    move: "automate",
+    level: 4,
+    lenses: ["work", "own"],
+    minutes: 7,
+    minutesBack: 120,
+    lesson: { track: "automation", module: "ai-in-workflows" },
+    concepts: ["human-check", "ai-step", "conditions", "data-mapping", "error-handling"],
+    config: billsWithApproval,
+  },
+  {
+    slug: "client-onboarding",
+    title: "Onboard a new client",
+    brief: "Form to Clients, welcome email and a kickoff call, with a safety net.",
+    lab: "workflow",
+    move: "automate",
+    level: 5,
+    lenses: ["work", "own"],
+    minutes: 8,
+    minutesBack: 90,
+    lesson: { track: "automation", module: "lead-capture-automation" },
+    concepts: ["data-mapping", "trigger", "conditions", "ai-step", "human-check"],
+    config: clientOnboarding,
   },
 ];

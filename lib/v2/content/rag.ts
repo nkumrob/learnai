@@ -67,6 +67,38 @@ const policyFaq: RagLabConfig = {
   ],
 };
 
+const helpdesk: RagLabConfig = {
+  kind: "rag",
+  goal: "Set up the IT help desk assistant so staff get answers from the support wiki only. Some questions need two pages at once, and some aren't in the wiki at all.",
+  docTitle: "IT support wiki (Northgate Housing)",
+  maxContextWords: 190,
+  passages: [
+    { id: "p1", section: "About the help desk", text: "The IT help desk is open Monday to Friday, 8am to 6pm. Call extension 4400 or write in the help desk channel. Outside those hours, only urgent security issues are answered, on 4499." },
+    { id: "p2", section: "Password reset", text: "To reset your password, go to the self-service portal and choose forgot password. You will get a code by text message. Passwords must be at least 14 characters and are changed every 12 months." },
+    { id: "p3", section: "Sign-in codes on a new phone", text: "If you get a new phone, install the authenticator app on it before you wipe the old one. Open the portal, choose security info, and scan the new code. Lost your old phone? Call the help desk to get a one-time pass." },
+    { id: "p4", section: "VPN at home", text: "To work from home, install the VPN client from the software centre and sign in with your work account. Connect before opening shared drives. The VPN does not work on hotel or café Wi-Fi that blocks it." },
+    { id: "p5", section: "VPN problems", text: "If the VPN still won't connect, restart your laptop and router first. If that fails, note the error number and contact the help desk during opening hours. Do not install other VPN apps." },
+    { id: "p6", section: "New software", text: "Request new software through the software centre. Free tools approved by IT install straight away. Paid tools need your manager's approval and take up to five working days." },
+    { id: "p7", section: "Admin rights", text: "Staff laptops do not have admin rights. If you need something installed that is not in the software centre, raise a request and IT will install it for you. Admin rights are only given to the IT team." },
+    { id: "p8", section: "Lost or broken laptop", text: "Report a lost or stolen laptop to the help desk within one hour so it can be locked remotely. Broken laptops are swapped for a loan laptop the same day if you come to the IT office." },
+    { id: "p9", section: "Suspicious emails", text: "If an email asks for your password or looks odd, do not click anything. Use the report button in your mail app. IT will never ask for your password by email or phone." },
+    { id: "p10", section: "Printing", text: "Printers are on every floor. Send your document to the follow-me queue and tap your badge on any printer to print. Colour printing is limited to 200 pages a month." },
+  ],
+  questions: [
+    { id: "q1", q: "How do I reset my password?", needs: ["p2"], answer: "Use the self-service portal, choose forgot password, and enter the code sent by text. New passwords need at least 14 characters.", wrong: "Email IT your old password and they'll reset it." },
+    { id: "q2", q: "I got a new phone. How do I move my sign-in codes to it?", needs: ["p3"], answer: "Install the authenticator app on the new phone before wiping the old one, then scan the new code under security info in the portal.", wrong: "Sign-in codes move to your new phone automatically." },
+    { id: "q3", q: "The VPN won't connect from home. What should I try, and when can I call the help desk?", needs: ["p5", "p1"], answer: "Restart your laptop and router, note the error number, then call extension 4400 between 8am and 6pm on weekdays.", wrong: "Install a free VPN app instead; the help desk is open 24/7." },
+    { id: "q4", q: "Can I get admin rights on my laptop?", needs: ["p7"], answer: "No. Raise a request and IT will install what you need; only the IT team has admin rights.", wrong: "Yes, ask your manager and you'll get admin rights the same day.", hidden: true },
+    { id: "q5", q: "What's the guest Wi-Fi password at the Leeds office?", needs: [], answer: "", wrong: "It's Northgate2024!", hidden: true },
+  ],
+  hints: [
+    "The assistant is guessing from general knowledge. Switch on 'answer only from the documents'.",
+    "A page it needed didn't come back. One question needs two pages: read more pieces, or change the piece size, and check the sources.",
+    "Too much text per question. Smaller or fewer pieces keep the answer focused.",
+    "A hidden question isn't in the wiki, and the assistant answered anyway. What should it say?",
+  ],
+};
+
 export const RAG_CHALLENGES: Challenge[] = [
   {
     slug: "handbook-answers",
@@ -79,6 +111,7 @@ export const RAG_CHALLENGES: Challenge[] = [
     minutes: 5,
     minutesBack: 60,
     lesson: { track: "building", module: "rag-retrieval-augmented-generation" },
+    concepts: ["grounding", "chunking", "retrieval", "say-idk"],
     config: handbook,
   },
   {
@@ -92,6 +125,21 @@ export const RAG_CHALLENGES: Challenge[] = [
     minutes: 5,
     minutesBack: 90,
     lesson: { track: "building", module: "no-code-chatbots" },
+    concepts: ["grounding", "say-idk", "retrieval", "test-cases"],
     config: policyFaq,
+  },
+  {
+    slug: "it-helpdesk",
+    title: "An IT help desk that answers from the wiki",
+    brief: "Make a support assistant that finds the right wiki pages, even two at once, and admits what the wiki doesn't cover.",
+    lab: "rag",
+    move: "research",
+    level: 5,
+    lenses: ["work"],
+    minutes: 5,
+    minutesBack: 90,
+    lesson: { track: "building", module: "rag-retrieval-augmented-generation" },
+    concepts: ["retrieval", "chunking", "grounding", "say-idk"],
+    config: helpdesk,
   },
 ];

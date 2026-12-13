@@ -26,10 +26,12 @@ export function LabRunner({
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<SubmitResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [lastSubmission, setLastSubmission] = useState<unknown>(null);
 
   async function onSubmit(submission: unknown): Promise<SubmitResult | null> {
     setBusy(true);
     setError(null);
+    setLastSubmission(submission);
     try {
       const res = await fetch("/api/v2/attempt", {
         method: "POST",
@@ -61,7 +63,7 @@ export function LabRunner({
           {error}
         </p>
       )}
-      {result && <ResultPanel challenge={challenge} result={result} blind={blind} isCandidate={Boolean(linkToken)} />}
+      {result && <ResultPanel challenge={challenge} result={result} blind={blind} isCandidate={Boolean(linkToken)} submission={lastSubmission} />}
     </div>
   );
 }

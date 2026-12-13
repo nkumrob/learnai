@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { StartBox } from "@/components/v2/StartBox";
+import { GapMap } from "@/components/v2/GapMap";
+import { AppWindow } from "@/components/v2/sim/AppWindow";
 import { MiniTasting } from "@/components/v2/MiniTasting";
 import { Buddy } from "@/components/v2/Buddy";
 import { LabGlyph } from "@/components/v2/LabGlyph";
@@ -29,7 +30,7 @@ export default async function V2Home() {
     itemListElement: CHALLENGES.map((c, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      item: { "@type": "LearningResource", name: c.title, description: c.brief, url: absoluteUrl(`/v2/labs/${c.slug}`), isAccessibleForFree: true, timeRequired: `PT${c.minutes}M` },
+      item: { "@type": "LearningResource", name: c.title, description: c.brief, url: absoluteUrl(`/v2/labs/${c.slug}`), isAccessibleForFree: true },
     })),
   };
 
@@ -37,20 +38,26 @@ export default async function V2Home() {
     <main>
       <JsonLd data={jsonLd} />
 
-      {/* HERO: bring your own task */}
-      <section className="v2-wrap pt-6 pb-14 md:pt-10 md:pb-20">
-        <div className="flex flex-wrap gap-2">
-          <span className="v2-sticker" style={{ ["--fill" as string]: "var(--c-green)", ["--rot" as string]: "-3deg" }}>Free</span>
-          <span className="v2-sticker" style={{ ["--fill" as string]: "var(--c-pink)", ["--rot" as string]: "2deg" }}>No signup to start</span>
-          <span className="v2-sticker hidden sm:inline-block" style={{ ["--fill" as string]: "var(--c-yellow)", ["--rot" as string]: "-1deg" }}>Real AI, real tasks</span>
-        </div>
-        <h1 className="v2-h1 mt-6">
-          What&apos;s eating
-          <br />
-          your <span className="v2-highlight" style={{ ["--hl" as string]: "var(--c-orange)" }}>week?</span>
-        </h1>
-        <div className="mt-8 md:mt-10">
-          <StartBox />
+      {/* HERO: find your gap */}
+      <section className="v2-wrap pt-6 pb-14 md:pt-12 md:pb-20">
+        <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
+          <div>
+            <div className="flex flex-wrap gap-2">
+              <span className="v2-sticker">Free</span>
+              <span className="v2-sticker">No sign-up</span>
+            </div>
+            <h1 className="v2-h1 mt-6">
+              What&apos;s your
+              <br />
+              <span className="v2-highlight">AI gap?</span>
+            </h1>
+            <p className="v2-muted mt-5 max-w-md text-lg">Real situations in the apps you use. See what you can and can&apos;t do with AI yet, then close it by doing.</p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link href="/v2/scan" className="v2-btn v2-btn-primary">Find my gap →</Link>
+              <Link href="/v2/labs" className="v2-btn">Browse the labs</Link>
+            </div>
+          </div>
+          <HeroPreview />
         </div>
       </section>
 
@@ -110,43 +117,42 @@ export default async function V2Home() {
       </section>
 
       {/* PROOF */}
-      <section style={{ background: "var(--c-yellow)", color: "var(--on-color)" }}>
-        <div className="v2-wrap v2-section grid gap-6 lg:grid-cols-[1fr_1.1fr]">
+      <section style={{ background: "var(--surface-2)" }}>
+        <div className="v2-wrap v2-section grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-center">
           <div>
-            <h2 className="v2-h2">See yourself get better.</h2>
-            <p className="mt-4 max-w-md text-lg font-medium">
-              Your first try is saved. Later you redo it blind and see both side by side. Every workflow you keep using adds to your hours back.
+            <h2 className="v2-h2">Watch your gap close.</h2>
+            <p className="v2-muted mt-4 max-w-md text-lg">
+              Every challenge you pass fills in your map. Your first try is saved, so you can redo it blind later and see how far you&apos;ve come.
             </p>
             <Link href="/v2/skills" className="v2-btn v2-btn-ink mt-6">See my progress →</Link>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="v2-card">
-              <div className="v2-kicker v2-muted">Ghost replay · example</div>
+              <div className="v2-kicker">Ghost replay · example</div>
               <div className="mt-3 flex items-end gap-3">
                 <div className="v2-soft flex-1 p-3">
-                  <div className="v2-small v2-muted">Day 1</div>
+                  <div className="v2-small v2-muted">First try</div>
                   <div className="v2-display text-5xl">41</div>
                 </div>
-                <div className="v2-card-sm v2-fill flex-1 rounded-[var(--r)] p-3" style={{ ["--fill" as string]: "var(--c-green)", border: "var(--bw) solid var(--line)" }}>
-                  <div className="v2-small">Today</div>
+                <div className="flex-1 rounded-[var(--r)] p-3" style={{ background: "var(--good-bg)" }}>
+                  <div className="v2-small" style={{ color: "var(--good)" }}>Now</div>
                   <div className="v2-display text-5xl">88</div>
                 </div>
               </div>
             </div>
             <div className="v2-card">
-              <div className="v2-kicker v2-muted">Hours back · example</div>
-              <div className="v2-display mt-2 text-5xl">4.5 h<span className="text-2xl">/week</span></div>
-              <ul className="mt-3 space-y-1.5 text-[15px] font-medium">
-                <li className="flex justify-between"><span>Email replies</span><span>2 h</span></li>
-                <li className="flex justify-between"><span>Meeting actions</span><span>1.5 h</span></li>
-                <li className="flex justify-between"><span>Order data</span><span>1 h</span></li>
+              <div className="v2-kicker">You can now · example</div>
+              <ul className="mt-3 space-y-2 text-[15px]">
+                {["Spot a made-up fact", "Get answers in the shape I need", "Add a person check to an automation"].map((t) => (
+                  <li key={t} className="flex gap-2"><span style={{ color: "var(--good)" }} aria-hidden>✓</span>{t}</li>
+                ))}
               </ul>
             </div>
             <div className="v2-card sm:col-span-2 flex items-center gap-4">
-              <Buddy mood="cheer" size={64} color="var(--c-pink)" />
+              <Buddy mood="cheer" size={64} />
               <div>
-                <div className="v2-h3">A portfolio, not just a certificate</div>
-                <p className="v2-muted mt-1 font-medium">Your best work, skill map and hours on one public page. Add it to LinkedIn.</p>
+                <div className="v2-h3">Proof, not just a certificate</div>
+                <p className="v2-muted mt-1">What you can do, with real work behind it, on one page. Add it to LinkedIn.</p>
               </div>
             </div>
           </div>
@@ -216,5 +222,30 @@ export default async function V2Home() {
         </div>
       </section>
     </main>
+  );
+}
+
+/** Example gap map in an app window: what you get after the scan. */
+function HeroPreview() {
+  return (
+    <AppWindow app="assistant" title="Your AI gap · example" status={<span className="sim-pill">Example</span>}>
+      <div className="p-5 md:p-6">
+        <GapMap
+          compact
+          skills={[
+            { skill: "judgment", level: 3, first: 2, need: 4 },
+            { skill: "prompting", level: 4, first: 2, need: 4 },
+            { skill: "everyday", level: 4, first: 3, need: 4 },
+            { skill: "automation", level: 1, first: 1, need: 3 },
+            { skill: "agents", level: 0, first: 0, need: 2 },
+            { skill: "building", level: 1, first: 0, need: 2 },
+          ]}
+        />
+        <div className="mt-5 flex items-center justify-between gap-3 rounded-[10px] p-3" style={{ background: "var(--surface-2)" }}>
+          <span className="text-[14px]">Next: add a person check to an automation</span>
+          <span className="sim-pill sim-pill-busy">Close it</span>
+        </div>
+      </div>
+    </AppWindow>
   );
 }

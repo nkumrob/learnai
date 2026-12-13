@@ -1,4 +1,5 @@
 import type { Challenge, LensId, MoveId } from "./types";
+import type { ConceptId } from "./concepts";
 import { PROMPT_CHALLENGES } from "./content/prompt";
 import { TASTING_CHALLENGES } from "./content/tasting";
 import { WORKFLOW_CHALLENGES } from "./content/workflow";
@@ -40,3 +41,27 @@ export const LAB_INFO: Record<Challenge["lab"], { name: string; blurb: string; c
   agent: { name: "Agent Lab", blurb: "Give an agent tools and guardrails. Watch it think.", color: "var(--c-pink)" },
   rag: { name: "RAG Lab", blurb: "Make answers come from your documents.", color: "var(--c-green)" },
 };
+
+// Concepts for challenges that don't list their own (content files may set
+// `concepts` directly; that wins).
+const DEFAULT_CONCEPTS: Record<string, ConceptId[]> = {
+  "spot-the-fake": ["spot-made-up", "check-sources"],
+  "safe-and-fair": ["privacy", "bias-fairness", "scam-spotting", "when-not-ai"],
+  "almost-right": ["spot-made-up", "check-sources", "when-not-ai"],
+  "meeting-to-actions": ["summarise-actions", "output-format", "constraints"],
+  "policy-reply": ["context", "role-audience", "constraints"],
+  "cv-tailor": ["context", "rewrite-tone", "constraints"],
+  "letter-next-steps": ["role-audience", "summarise-actions", "output-format"],
+  "tutor-not-answers": ["tutor-mode", "constraints"],
+  "extract-to-json": ["extract-structure", "output-format", "examples"],
+  "form-to-sheet": ["trigger", "data-mapping", "ai-step", "conditions"],
+  "inbox-triage": ["ai-step", "conditions", "human-check", "error-handling"],
+  "book-meetings": ["tools-permissions", "guardrails", "ask-before-acting", "agent-loop"],
+  "research-with-sources": ["tools-permissions", "check-sources", "agent-loop"],
+  "handbook-answers": ["grounding", "chunking", "retrieval", "say-idk"],
+  "policy-faq": ["grounding", "retrieval", "say-idk", "test-cases"],
+};
+
+export function conceptsOf(c: Challenge): ConceptId[] {
+  return c.concepts?.length ? c.concepts : (DEFAULT_CONCEPTS[c.slug] ?? []);
+}

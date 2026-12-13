@@ -2,6 +2,7 @@ import "server-only";
 import { getDb } from "@/lib/server/db/client";
 import { ensureSchema } from "@/lib/server/db/schema";
 import type { LensId, MoveId } from "@/lib/v2/types";
+import type { ScanAnswer, ScanResult } from "@/lib/v2/scan";
 
 // V2 tables live beside V1's and never alter them.
 const V2_TABLES = [
@@ -94,6 +95,16 @@ const V2_TABLES = [
     minutes INTEGER NOT NULL,
     created_at INTEGER NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS v2_scans (
+    id TEXT PRIMARY KEY,
+    session_id TEXT NOT NULL,
+    lens TEXT NOT NULL,
+    tools TEXT NOT NULL,
+    answers TEXT NOT NULL,
+    result TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS v2_scans_session ON v2_scans(session_id, created_at)`,
   `CREATE TABLE IF NOT EXISTS v2_runs (
     session_id TEXT NOT NULL,
     day TEXT NOT NULL,
@@ -524,4 +535,40 @@ export async function certsForSession(sessionId: string) {
     trackTitle: String((r as Row).track_title),
     trackSlug: String((r as Row).track_slug),
   }));
+}
+
+// ---------- gap scans ----------
+export interface ScanRow {
+  id: string;
+  lens: LensId;
+  tools: string[];
+  result: ScanResult;
+  createdAt: number;
+}
+
+export async function saveScan(sessionId: string, lens: LensId, tools: string[], answers: ScanAnswer[], result: ScanResult) {
+  await ensureV2();
+  const scanId = id();
+  await getDb().execute({
+    sql: "INSERT INTO v2_scans (id, session_id, lens, tools, answers, result, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    args: [scanId, sessionId, lens, JSON.stringify(tools), JSON.stringify(answers), JSON.stringify(result), Date.now()],
+  });
+  return scanId;
+}
+
+/** First and latest scan for a learner (null when they haven't scanned). */
+export async function scansFor(sessionId: string): Promise<{ first: ScanRow | null; latest: ScanRow | null; count: number }> {
+  await ensureV2();
+  const res = await getDb().execute({
+    sql: "SELECT id, lens, tools, result, created_at FROM v2_scans WHERE session_id = ? ORDER BY created_at ASC",
+    args: [sessionId],
+  });
+  const rows: ScanRow[] = res.rows.map((r) => ({
+    id: String(r.id),
+    lens: String(r.lens) as LensId,
+    tools: JSON.parse(String(r.tools)) as string[],
+    result: JSON.parse(String(r.result)) as ScanResult,
+    createdAt: Number(r.created_at),
+  }));
+  return { first: rows[0] ?? null, latest: rows[rows.length - 1] ?? null, count: rows.length };
 }

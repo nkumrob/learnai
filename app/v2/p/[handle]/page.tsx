@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getProfileByHandle } from "@/lib/server/v2/db";
 import { loadProgress } from "@/lib/server/v2/progress";
 import { findChallenge, LAB_INFO } from "@/lib/v2/challenges";
-import { formatMinutes, LENS_BY_ID } from "@/lib/v2/moves";
+import { LENS_BY_ID } from "@/lib/v2/moves";
 import { SkillRadar } from "@/components/v2/SkillRadar";
 import { Buddy, Stars } from "@/components/v2/Buddy";
 import { absoluteUrl, SITE_NAME } from "@/lib/core/site";
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ handle: s
   if (!p || !p.isPublic) return { title: "Portfolio", robots: { index: false } };
   return {
     title: `${p.displayName}'s AI portfolio`,
-    description: `Hands-on AI work by ${p.displayName}, checked by ${SITE_NAME}: skill map, hours back and best challenges.`,
+    description: `Hands-on AI work by ${p.displayName}, checked by ${SITE_NAME}: what they can do and their best challenges.`,
     alternates: { canonical: absoluteUrl(`/v2/p/${p.handle}`) },
   };
 }
@@ -56,13 +56,10 @@ export default async function PortfolioPage({ params }: { params: Promise<{ hand
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <div className="v2-card v2-fill" style={{ ["--fill" as string]: "var(--c-green)" }}>
-            <div className="v2-display text-5xl">{formatMinutes(p.totalMinutes)}</div>
-            <div className="v2-small">back each week (self-reported)</div>
-          </div>
-          <div className="v2-card v2-fill" style={{ ["--fill" as string]: "var(--c-yellow)" }}>
-            <div className="v2-display text-5xl">{passed.length}</div>
-            <div className="v2-small">challenges passed</div>
+          <div className="v2-card col-span-2">
+            <div className="v2-kicker">Can do with AI · checked</div>
+            <div className="v2-display mt-2 text-5xl">{passed.length}</div>
+            <div className="v2-small v2-muted">hands-on challenges passed</div>
           </div>
         </div>
       </section>

@@ -30,14 +30,14 @@ export default async function LabsPage({ searchParams }: { searchParams: Promise
         <div>
           <h1 className="v2-h1">Labs</h1>
           <p className="v2-muted mt-4 max-w-md text-lg font-medium">
-            {CHALLENGES.length} challenges, 3 to 6 minutes each. Real cases, hidden tests, a coach when you&apos;re stuck.
+            Real cases inside the apps you use, hidden tests, and a coach when you&apos;re stuck.
           </p>
         </div>
         <Link href={`/v2/labs/${daily.slug}`} className="v2-card v2-card-lg v2-fill v2-press" style={{ ["--fill" as string]: "var(--c-yellow)" }}>
           <div className="v2-kicker">Today&apos;s challenge</div>
           <div className="v2-h3 mt-2">{daily.title}</div>
           <p className="mt-1 font-medium">{daily.brief}</p>
-          <div className="v2-small mt-3">{LAB_INFO[daily.lab].name} · {daily.minutes} min →</div>
+          <div className="v2-small mt-3">{LAB_INFO[daily.lab].name} →</div>
         </Link>
       </section>
 
@@ -68,7 +68,7 @@ export default async function LabsPage({ searchParams }: { searchParams: Promise
                   <Link key={c.slug} href={`/v2/labs/${c.slug}`} className="v2-card v2-press flex flex-col gap-3">
                     <div className="flex items-center justify-between gap-2">
                       <span className="v2-tag" style={{ ["--fill" as string]: MOVE_BY_ID[c.move].color }}>{MOVE_BY_ID[c.move].name}</span>
-                      {b ? <Stars n={b.stars} size={18} /> : <span className="v2-small v2-muted">L{c.level} · {c.minutes} min</span>}
+                      {b ? <Stars n={b.stars} size={18} /> : <span className="v2-small v2-muted">Level {c.level}</span>}
                     </div>
                     <div className="v2-h3">{c.title}</div>
                     <p className="v2-muted text-[15px] font-medium">{c.brief}</p>

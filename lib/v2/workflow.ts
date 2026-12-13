@@ -8,9 +8,9 @@ import { starsFor } from "./types";
 // clean.email. The same pure engine powers the instant client "Run" and the
 // server's grading, so scores can't be faked.
 
-export type WfApp = "form" | "inbox" | "ai" | "filter" | "sheet" | "slack" | "email";
+export type WfApp = "form" | "inbox" | "ai" | "filter" | "sheet" | "slack" | "email" | "crm" | "calendar";
 export type WfKind = "trigger" | "ai" | "filter" | "action";
-export type AiFn = "clean" | "classify" | "draft";
+export type AiFn = "clean" | "classify" | "draft" | "invoice" | "onboard";
 
 export interface WfStepDef {
   id: string;
@@ -27,6 +27,8 @@ export interface WfStepDef {
   fn?: AiFn;
   /** Which mock app this action writes to, for the live preview. */
   target?: string;
+  /** Where it lands inside that app, e.g. "Leads" sheet, "#refunds" channel. */
+  place?: string;
 }
 
 export type ValueMatch = { equals?: string; contains?: string; nonEmpty?: boolean };
@@ -107,7 +109,46 @@ function firstName(from: string): string {
   return titleCase(name.split(/[\s.]/)[0] ?? "there");
 }
 
+const REVIEW_LIMIT = 2000;
+const BANK_CHANGE = ["new bank", "bank details have changed", "changed our bank", "updated account", "new account number", "different account"];
+
+function parseAmount(text: string): number | null {
+  const m = text.match(/(?:\$|usd\s?)\s?([\d,]+(?:\.\d{1,2})?)/i);
+  if (!m) return null;
+  const n = Number(m[1].replace(/,/g, ""));
+  return Number.isFinite(n) ? n : null;
+}
+
 export function runAi(fn: AiFn, trigger: Record<string, string>): Record<string, string> {
+  if (fn === "invoice") {
+    const text = `${trigger.subject ?? ""} ${trigger.body ?? ""}`;
+    const lower = text.toLowerCase();
+    const amount = parseAmount(text);
+    const due = text.match(/due (?:by |on )?([A-Z][a-z]+ \d{1,2})/)?.[1] ?? "";
+    const invoice = text.match(/\b(INV-?\d+)\b/i)?.[1]?.toUpperCase() ?? "";
+    const from = trigger.from ?? "";
+    const vendor = titleCase(from.split("<")[0].trim() || from.split("@")[1]?.split(".")[0] || "");
+    const bankChange = BANK_CHANGE.some((k) => lower.includes(k));
+    const reason = bankChange
+      ? "bank details changed"
+      : amount === null
+        ? "no amount found"
+        : amount > REVIEW_LIMIT
+          ? `over $${REVIEW_LIMIT}`
+          : "";
+    return { vendor, amount: amount === null ? "" : amount.toFixed(2), due, invoice, needsReview: reason ? "yes" : "no", reason };
+  }
+  if (fn === "onboard") {
+    const email = (trigger.email ?? "").trim().toLowerCase();
+    return {
+      name: titleCase(trigger.name ?? ""),
+      email,
+      company: titleCase(trigger.company ?? ""),
+      plan: titleCase(trigger.plan ?? ""),
+      kickoff: (trigger.start ?? "").trim(),
+      emailValid: EMAIL_RE.test(email) ? "yes" : "no",
+    };
+  }
   if (fn === "clean") {
     const email = (trigger.email ?? "").trim().toLowerCase();
     return {
@@ -269,7 +310,8 @@ export function simulateWorkflow(config: WorkflowLabConfig, rawSubmission: unkno
 function matches(v: string | undefined, m: ValueMatch): boolean {
   const s = (v ?? "").trim();
   if (m.nonEmpty && !s) return false;
-  if (m.equals !== undefined && s.toLowerCase() !== m.equals.toLowerCase()) return false;
+  // equals is exact (after trimming): casing is part of clean data.
+  if (m.equals !== undefined && s !== m.equals) return false;
   if (m.contains !== undefined && !s.toLowerCase().includes(m.contains.toLowerCase())) return false;
   return true;
 }
@@ -337,6 +379,8 @@ const N8N_TYPE: Record<WfApp, string> = {
   sheet: "n8n-nodes-base.googleSheets",
   slack: "n8n-nodes-base.slack",
   email: "n8n-nodes-base.gmail",
+  crm: "n8n-nodes-base.httpRequest",
+  calendar: "n8n-nodes-base.googleCalendar",
 };
 
 /** Best-effort n8n workflow JSON, for importing as a starting point. */

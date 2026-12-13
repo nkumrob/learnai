@@ -3,79 +3,58 @@
 import { useEffect, useMemo, useState } from "react";
 import type { LabProps } from "./types";
 import {
-  availableFields,
   parseWorkflowSubmission,
   simulateWorkflow,
   toN8n,
-  type FilterOp,
-  type WfEventRun,
   type WfStepDef,
   type WfStepUse,
   type WorkflowDisplay,
   type WorkflowLabConfig,
   type WorkflowSubmission,
 } from "@/lib/v2/workflow";
+import { AppWindow, SimPill } from "@/components/v2/sim/AppWindow";
+import { FlowCanvas, type NodeStatus } from "@/components/v2/sim/workflow/FlowCanvas";
+import { NodeConfig } from "@/components/v2/sim/workflow/NodeConfig";
+import { OutputApp, TriggerApp, analyse } from "@/components/v2/sim/workflow/AppPreviews";
 
-const OPS: { id: FilterOp; label: string }[] = [
-  { id: "equals", label: "equals" },
-  { id: "not_equals", label: "does not equal" },
-  { id: "contains", label: "contains" },
-  { id: "is_empty", label: "is empty" },
-  { id: "not_empty", label: "is not empty" },
-];
+const STEP_MS = 420;
+const EVENT_GAP_MS = 650;
 
-const APP_COLOR: Record<string, string> = {
-  form: "var(--c-blue)",
-  inbox: "var(--c-blue)",
-  ai: "var(--c-purple)",
-  filter: "var(--c-yellow)",
-  sheet: "var(--c-green)",
-  slack: "var(--c-pink)",
-  email: "var(--c-orange)",
-};
+type Play = { ev: number; n: number; done: boolean };
 
-const MS = 160;
-
-/** Reveal `total` items one by one after `runKey` changes. */
-function useStagger(total: number, runKey: number, ms = MS) {
-  const [reduced] = useState(
-    () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
-  const [tick, setTick] = useState({ key: -1, n: 0 });
-  useEffect(() => {
-    if (reduced || runKey === 0) return;
-    let n = 0;
-    const t = setInterval(() => {
-      n++;
-      setTick({ key: runKey, n });
-      if (n >= total) clearInterval(t);
-    }, ms);
-    return () => clearInterval(t);
-  }, [runKey, total, reduced, ms]);
-  if (reduced || runKey === 0) return total;
-  return tick.key === runKey ? tick.n : 0;
+function prefersReduced() {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 export function WorkflowLab({ challenge, initial, blind, onSubmit, busy }: LabProps) {
   const config = challenge.config as WorkflowLabConfig;
   const [sub, setSub] = useState<WorkflowSubmission>(() => parseWorkflowSubmission(initial ?? { steps: [], mappings: {} }));
   const [display, setDisplay] = useState<WorkflowDisplay | null>(null);
-  const [runKey, setRunKey] = useState(0);
-  const [eventIdx, setEventIdx] = useState(0);
   const [graded, setGraded] = useState(false);
+  const [play, setPlay] = useState<Play>({ ev: 0, n: 0, done: true });
+  const [viewEvent, setViewEvent] = useState<string | null>(null);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [pickerAt, setPickerAt] = useState<number | null>(sub.steps.length === 0 ? 0 : null);
 
-  const used = new Set(sub.steps.map((s) => s.id));
+  const runs = useMemo(() => display?.runs ?? [], [display]);
   const defOf = (id: string) => config.palette.find((p) => p.id === id);
 
+  // ---- editing ----
   function update(next: WorkflowSubmission) {
     setSub(next);
     setGraded(false);
+    setDisplay(null);
+    setPlay({ ev: 0, n: 0, done: true });
   }
-  function addStep(def: WfStepDef) {
+  function insert(def: WfStepDef, at: number) {
     const use: WfStepUse = { id: def.id };
     if (def.kind === "action") use.when = "always";
     if (def.kind === "filter") use.condition = { field: "", op: "equals", value: "" };
-    update({ ...sub, steps: [...sub.steps, use] });
+    const steps = [...sub.steps];
+    steps.splice(at, 0, use);
+    update({ ...sub, steps });
+    setPickerAt(null);
+    setSelected(def.kind === "ai" ? null : at);
   }
   function patchStep(i: number, patch: Partial<WfStepUse>) {
     update({ ...sub, steps: sub.steps.map((s, j) => (j === i ? { ...s, ...patch } : s)) });
@@ -86,30 +65,33 @@ export function WorkflowLab({ challenge, initial, blind, onSubmit, busy }: LabPr
     const steps = [...sub.steps];
     [steps[i], steps[j]] = [steps[j], steps[i]];
     update({ ...sub, steps });
+    setSelected(j);
   }
   function remove(i: number) {
     const id = sub.steps[i].id;
     const mappings = Object.fromEntries(Object.entries(sub.mappings).filter(([k]) => !k.startsWith(`${id}.`)));
     update({ steps: sub.steps.filter((_, j) => j !== i), mappings });
+    setSelected(null);
   }
   function setMapping(key: string, value: string) {
     update({ ...sub, mappings: { ...sub.mappings, [key]: value } });
   }
 
+  // ---- running ----
+  function start(d: WorkflowDisplay, isGraded: boolean) {
+    setDisplay(d);
+    setGraded(isGraded);
+    setSelected(null);
+    setPickerAt(null);
+    setViewEvent(null);
+    setPlay(prefersReduced() ? { ev: Math.max(0, d.runs.length - 1), n: 999, done: true } : { ev: 0, n: 0, done: false });
+  }
   function run() {
-    setDisplay(simulateWorkflow(config, sub));
-    setGraded(false);
-    setEventIdx(0);
-    setRunKey((k) => k + 1);
+    start(simulateWorkflow(config, sub), false);
   }
   async function submit() {
     const res = await onSubmit(sub);
-    if (res?.outcome.display) {
-      setDisplay(res.outcome.display as WorkflowDisplay);
-      setGraded(true);
-      setEventIdx(0);
-      setRunKey((k) => k + 1);
-    }
+    if (res?.outcome.display) start(res.outcome.display as WorkflowDisplay, true);
   }
   function exportN8n() {
     const json = JSON.stringify(toN8n(config, sub, challenge.title), null, 2);
@@ -121,237 +103,168 @@ export function WorkflowLab({ challenge, initial, blind, onSubmit, busy }: LabPr
     URL.revokeObjectURL(url);
   }
 
-  const runs = useMemo(() => display?.runs ?? [], [display]);
-  const current: WfEventRun | undefined = runs[eventIdx];
-  const shown = useStagger(current?.log.length ?? 0, runKey + eventIdx * 1000);
-  const errorStep = current?.error?.stepId;
+  // Step the animation: one node at a time, then the next event.
+  useEffect(() => {
+    if (play.done || !runs.length) return;
+    const cur = runs[play.ev];
+    if (!cur) return;
+    const atEnd = play.n >= cur.log.length;
+    const t = setTimeout(
+      () => {
+        if (!atEnd) setPlay({ ...play, n: play.n + 1 });
+        else if (play.ev < runs.length - 1) setPlay({ ev: play.ev + 1, n: 0, done: false });
+        else setPlay({ ...play, done: true });
+      },
+      atEnd ? EVENT_GAP_MS : STEP_MS,
+    );
+    return () => clearTimeout(t);
+  }, [play, runs]);
 
-  // Mock apps fill up from every event that ran.
-  const fired = useMemo(() => runs.flatMap((r) => r.fired.map((f) => ({ ...f, event: r.hidden ? "Hidden event" : r.title }))), [runs]);
-  const sheetRows = fired.filter((f) => f.target === "sheet");
-  const slackMsgs = fired.filter((f) => f.target === "slack");
-  const emails = fired.filter((f) => f.target === "email");
+  // ---- what each event has done so far ----
+  const progress = useMemo(
+    () =>
+      runs.map((r, i) => {
+        const finished = play.done || i < play.ev;
+        const n = finished ? r.log.length : i === play.ev ? play.n : 0;
+        const shownLog = r.log.slice(0, n);
+        const okSteps = new Set(shownLog.filter((l) => l.status === "ok").map((l) => l.stepId));
+        const fired = r.fired.filter((f) => okSteps.has(f.stepId));
+        return { run: r, n, shownLog, fired, finished, fresh: !play.done && i === play.ev };
+      }),
+    [runs, play],
+  );
+  const { fires, missing } = useMemo(() => analyse(config, progress), [config, progress]);
+
+  const eventStates = useMemo(() => {
+    const out: Record<string, "idle" | "busy" | "ok" | "bad"> = {};
+    progress.forEach((p, i) => {
+      if (!play.done && i === play.ev) out[p.run.eventId] = "busy";
+      else if (p.finished) {
+        const bad = Boolean(p.run.error) || fires.some((f) => f.eventId === p.run.eventId && (f.unexpected || Object.keys(f.wrong).length)) || missing.some((m) => m.eventId === p.run.eventId);
+        out[p.run.eventId] = bad ? "bad" : "ok";
+      }
+    });
+    return out;
+  }, [progress, play, fires, missing]);
+
+  // Node statuses for the event being watched.
+  const watchIdx = !play.done ? play.ev : Math.max(0, runs.findIndex((r) => r.eventId === viewEvent));
+  const watched = progress[watchIdx];
+  const status: Record<string, NodeStatus> = {};
+  if (watched) {
+    for (const l of watched.shownLog) {
+      const def = l.stepId === config.trigger.id ? config.trigger : defOf(l.stepId);
+      const label = def?.label ?? "";
+      let text = l.text.startsWith(label) ? l.text.slice(label.length).replace(/^[\s:→]+/, "") : l.text;
+      if (l.stepId === config.trigger.id) text = watched.run.hidden ? "Hidden test event" : watched.run.title;
+      else if (l.status === "ok" && text === "done") text = def?.place ? `Done · ${def.place}` : "Done";
+      status[l.stepId] = { status: l.status, text: text.charAt(0).toUpperCase() + text.slice(1) };
+    }
+    if (!play.done) {
+      const next = watched.run.log[watched.n];
+      if (next) status[next.stepId] = { status: "on" };
+    }
+  }
+
+  const actions = config.palette.filter((p) => p.kind === "action" && (sub.steps.some((s) => s.id === p.id) || fires.some((f) => f.stepId === p.id)));
+  const running = Boolean(display) && !play.done;
+  const statusPill = running ? (
+    <SimPill tone="busy">Running</SimPill>
+  ) : graded ? (
+    <SimPill tone="good">Checked, incl. hidden tests</SimPill>
+  ) : display ? (
+    <SimPill>Test run</SimPill>
+  ) : (
+    <SimPill>Draft</SimPill>
+  );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
-      {/* ---------- builder ---------- */}
-      <div className="flex min-w-0 flex-col gap-4">
-        <div className="v2-soft p-4">
-          <div className="v2-kicker">The job</div>
-          <p className="mt-1 text-[15px] font-medium leading-snug">{config.goal}</p>
-        </div>
-
-        <ol className="flex flex-col gap-3" aria-label="Your workflow">
-          <li className="v2-card v2-card-sm v2-fill flex items-center gap-3" style={{ ["--fill" as string]: APP_COLOR[config.trigger.app] }}>
-            <span className="v2-tag v2-tag-plain">Trigger</span>
-            <div className="min-w-0">
-              <div className="font-semibold">{config.trigger.label}</div>
-              <div className="v2-muted text-sm font-medium">Gives you: {(config.trigger.outputs ?? []).join(", ")}</div>
-            </div>
-          </li>
-
-          {sub.steps.map((use, i) => {
-            const def = defOf(use.id);
-            if (!def) return null;
-            const fields = availableFields(config, sub.steps, i);
-            const broken = errorStep === def.id;
-            return (
-              <li
-                key={use.id}
-                className={`v2-card v2-card-sm ${broken ? "v2-shake" : ""}`}
-                style={broken ? { outline: "3px solid var(--bad)", outlineOffset: 2 } : undefined}
-              >
-                <div className="flex items-start gap-3">
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-semibold" style={{ background: APP_COLOR[def.app], color: "var(--on-color)", border: "2px solid var(--line)" }}>
-                    {i + 1}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="font-semibold">{def.label}</div>
-                    <div className="v2-muted text-sm font-medium">{def.desc}</div>
-                  </div>
-                  <div className="flex shrink-0 gap-1">
-                    <IconBtn label={`Move ${def.label} up`} onClick={() => move(i, -1)} d="M12 19V5M5 12l7-7 7 7" />
-                    <IconBtn label={`Move ${def.label} down`} onClick={() => move(i, 1)} d="M12 5v14M5 12l7 7 7-7" />
-                    <IconBtn label={`Remove ${def.label}`} onClick={() => remove(i)} d="M6 6l12 12M18 6L6 18" />
-                  </div>
-                </div>
-
-                {def.kind === "ai" && (
-                  <p className="v2-small v2-muted mt-2">Adds: {(def.outputs ?? []).map((o) => `${def.id}.${o}`).join(", ")}</p>
-                )}
-
-                {def.kind === "filter" && (
-                  <div className="mt-3 grid gap-2 sm:grid-cols-[1.3fr_1fr_1fr]">
-                    <label className="v2-small flex flex-col gap-1">
-                      Check
-                      <select className="v2-input !py-2.5 !text-[15px]" value={use.condition?.field ?? ""} onChange={(e) => patchStep(i, { condition: { op: "equals", ...use.condition, field: e.target.value } })}>
-                        <option value="">Pick a field</option>
-                        {fields.map((f) => (
-                          <option key={f} value={f}>{f}</option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="v2-small flex flex-col gap-1">
-                      Rule
-                      <select className="v2-input !py-2.5 !text-[15px]" value={use.condition?.op ?? "equals"} onChange={(e) => patchStep(i, { condition: { field: "", ...use.condition, op: e.target.value as FilterOp } })}>
-                        {OPS.map((o) => (
-                          <option key={o.id} value={o.id}>{o.label}</option>
-                        ))}
-                      </select>
-                    </label>
-                    {use.condition?.op !== "is_empty" && use.condition?.op !== "not_empty" && (
-                      <label className="v2-small flex flex-col gap-1">
-                        Value
-                        <input className="v2-input !py-2.5 !text-[15px]" value={use.condition?.value ?? ""} placeholder="e.g. yes" onChange={(e) => patchStep(i, { condition: { field: "", op: "equals", ...use.condition, value: e.target.value } })} />
-                      </label>
-                    )}
-                  </div>
-                )}
-
-                {def.kind === "action" && (
-                  <div className="mt-3 flex flex-col gap-3">
-                    <div className="flex flex-wrap items-center gap-2" role="group" aria-label={`When does ${def.label} run`}>
-                      <span className="v2-small">Runs</span>
-                      {(["always", "yes", "no"] as const).map((w) => (
-                        <button key={w} type="button" className="v2-chip !min-h-[40px] !py-1.5 !text-sm" aria-pressed={(use.when ?? "always") === w} onClick={() => patchStep(i, { when: w })}>
-                          {w === "always" ? "Always" : w === "yes" ? "If filter says yes" : "If filter says no"}
-                        </button>
-                      ))}
-                    </div>
-                    {(def.inputs ?? []).map((inp) => (
-                      <label key={inp.key} className="v2-small grid items-center gap-1 sm:grid-cols-[110px_1fr]">
-                        <span>
-                          {inp.label}
-                          {inp.required ? "" : " (optional)"}
-                        </span>
-                        <select className="v2-input !py-2.5 !text-[15px]" value={sub.mappings[`${def.id}.${inp.key}`] ?? ""} onChange={(e) => setMapping(`${def.id}.${inp.key}`, e.target.value)}>
-                          <option value="">Not mapped</option>
-                          {fields.map((f) => (
-                            <option key={f} value={f}>{f}</option>
-                          ))}
-                        </select>
-                      </label>
-                    ))}
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-
-        <div>
-          <div className="v2-kicker mb-2">Add a step</div>
-          <div className="flex flex-wrap gap-2">
-            {config.palette.map((p) => (
-              <button key={p.id} type="button" className="v2-chip" disabled={used.has(p.id)} style={used.has(p.id) ? { opacity: 0.45 } : undefined} onClick={() => addStep(p)}>
-                <span className="inline-block h-3 w-3 rounded-full" style={{ background: APP_COLOR[p.app], border: "1.5px solid var(--line)" }} aria-hidden />
-                {p.label}
-              </button>
-            ))}
-          </div>
-          {!blind && sub.steps.length === 0 && <p className="v2-small v2-muted mt-3">Tip: {config.hints[0]}</p>}
-        </div>
-
-        <div className="flex flex-wrap gap-3">
-          <button type="button" className="v2-btn" onClick={run} disabled={sub.steps.length === 0}>
-            Run on sample events
-          </button>
-          <button type="button" className="v2-btn v2-btn-primary" onClick={submit} disabled={busy || sub.steps.length === 0}>
-            {busy ? "Checking…" : "Submit for grading"}
-          </button>
-          <button type="button" className="v2-btn v2-btn-sm self-center" onClick={exportN8n} disabled={sub.steps.length === 0}>
-            Export to n8n
-          </button>
-        </div>
+    <div className="space-y-4">
+      <div className="v2-soft flex flex-col gap-1 p-4 sm:flex-row sm:items-start sm:gap-4">
+        <div className="v2-kicker shrink-0 sm:pt-0.5">The job</div>
+        <p className="text-[15px] leading-snug">{config.goal}</p>
       </div>
 
-      {/* ---------- live preview ---------- */}
-      <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:self-start">
-        <div className="v2-card">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="v2-h3">Run log</h3>
-            {graded && <span className="v2-tag" style={{ ["--fill" as string]: "var(--c-yellow)" }}>Graded, incl. hidden</span>}
-          </div>
-          {!current ? (
-            <p className="v2-muted mt-3 text-[15px] font-medium">Build your steps, then press Run. Each sample event goes through your workflow here.</p>
-          ) : (
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <AppWindow
+          app="flow"
+          title={challenge.title}
+          status={statusPill}
+          toolbar={
             <>
-              <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Events">
-                {runs.map((r, i) => (
-                  <button key={r.eventId} type="button" className="v2-chip !min-h-[40px] !py-1.5 !text-sm" aria-pressed={i === eventIdx} onClick={() => setEventIdx(i)}>
-                    <span aria-hidden className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: r.error ? "var(--bad)" : "var(--good)" }} />
-                    {r.hidden ? "Hidden event" : r.title}
-                  </button>
-                ))}
-              </div>
-              <ol className="mt-4 flex flex-col gap-2" aria-live="polite">
-                {current.log.slice(0, shown).map((l, i) => (
-                  <li key={i} className="v2-check v2-pop-in" data-pass={l.status === "error" ? "false" : l.status === "ok" ? "true" : undefined}>
-                    <span className="v2-dot" aria-hidden>{l.status === "error" ? "!" : l.status === "skip" ? "–" : "✓"}</span>
-                    <span className="min-w-0 break-words">{l.text}</span>
-                  </li>
-                ))}
-              </ol>
+              <button type="button" className="v2-btn v2-btn-sm v2-btn-ink" onClick={run} disabled={sub.steps.length === 0 || running}>
+                ▶ Test run
+              </button>
+              <button type="button" className="v2-btn v2-btn-sm v2-btn-primary" onClick={submit} disabled={busy || sub.steps.length === 0 || running}>
+                {busy ? "Checking…" : "Submit"}
+              </button>
+              <button type="button" className="v2-btn v2-btn-sm ml-auto" onClick={exportN8n} disabled={sub.steps.length === 0}>
+                Export (n8n JSON)
+              </button>
             </>
-          )}
-        </div>
+          }
+        >
+          <div className="flex flex-col md:flex-row">
+            <div className="min-w-0 flex-1">
+              <FlowCanvas
+                config={config}
+                steps={sub.steps}
+                mappings={sub.mappings}
+                selected={selected}
+                onSelect={(i) => {
+                  setSelected(i);
+                  setPickerAt(null);
+                }}
+                pickerAt={pickerAt}
+                onOpenPicker={(i) => {
+                  setPickerAt(i);
+                  setSelected(null);
+                }}
+                onPick={insert}
+                status={status}
+              />
+              {!blind && sub.steps.length === 0 && (
+                <p className="px-5 pb-4 text-[13px]" style={{ color: "var(--muted)" }}>Tip: {config.hints[0]}</p>
+              )}
+            </div>
+            {selected !== null && sub.steps[selected] && (
+              <div className="border-t md:w-[300px] md:shrink-0 md:border-l md:border-t-0" style={{ borderColor: "var(--line)", background: "var(--surface)" }}>
+                <NodeConfig
+                  config={config}
+                  steps={sub.steps}
+                  mappings={sub.mappings}
+                  index={selected}
+                  onPatch={(p) => patchStep(selected, p)}
+                  onMap={setMapping}
+                  onMove={(d) => move(selected, d)}
+                  onRemove={() => remove(selected)}
+                  onClose={() => setSelected(null)}
+                />
+              </div>
+            )}
+          </div>
+        </AppWindow>
 
-        <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-          <MockApp title="Sheet" color="var(--c-green)" empty="No rows yet">
-            {sheetRows.map((f, i) => (
-              <div key={i} className="v2-pop-in rounded-xl px-2.5 py-2 text-sm font-medium" style={{ background: "var(--surface-2)" }}>
-                {Object.values(f.values).filter(Boolean).join(" · ") || "(empty row)"}
-              </div>
-            ))}
-          </MockApp>
-          <MockApp title="Slack" color="var(--c-pink)" empty="No messages yet">
-            {slackMsgs.map((f, i) => (
-              <div key={i} className="v2-pop-in rounded-xl px-2.5 py-2 text-sm font-medium" style={{ background: "var(--surface-2)" }}>
-                <span className="v2-muted">{f.label.replace("Post to ", "")}</span>
-                <br />
-                {f.values.message}
-              </div>
-            ))}
-          </MockApp>
-          <MockApp title="Email" color="var(--c-orange)" empty="Nothing sent">
-            {emails.map((f, i) => (
-              <div key={i} className="v2-pop-in rounded-xl px-2.5 py-2 text-sm font-medium" style={{ background: "var(--surface-2)" }}>
-                <span className="v2-muted">To {f.values.to}</span>
-                {f.values.body && (
-                  <>
-                    <br />
-                    {f.values.body}
-                  </>
-                )}
-              </div>
-            ))}
-          </MockApp>
+        <div className="grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-1" aria-live="polite">
+          <TriggerApp
+            config={config}
+            runs={runs}
+            selected={!play.done ? (runs[play.ev]?.eventId ?? null) : (viewEvent ?? runs[0]?.eventId ?? null)}
+            onSelect={(id) => {
+              if (!play.done) return;
+              if (runs.some((r) => r.eventId === id)) setViewEvent(id);
+            }}
+            states={eventStates}
+          />
+          {actions.length === 0 ? (
+            <div className="sim-window grid place-items-center p-6 text-center text-[13.5px]" style={{ color: "var(--muted)" }}>
+              Add an action to your flow and the app it writes to shows up here.
+            </div>
+          ) : (
+            actions.map((def) => <OutputApp key={def.id} def={def} fires={fires} missing={missing} ran={Boolean(display) && play.done} />)
+          )}
         </div>
       </div>
     </div>
-  );
-}
-
-function MockApp({ title, color, empty, children }: { title: string; color: string; empty: string; children: React.ReactNode }) {
-  const items = Array.isArray(children) ? children : [children];
-  const has = items.flat().filter(Boolean).length > 0;
-  return (
-    <section className="v2-card v2-card-sm min-w-0" aria-label={`Mock ${title}`}>
-      <div className="mb-2 flex items-center gap-2">
-        <span className="inline-block h-3 w-3 rounded-full" style={{ background: color, border: "1.5px solid var(--line)" }} aria-hidden />
-        <span className="font-semibold">{title}</span>
-      </div>
-      <div className="flex flex-col gap-2 break-words">{has ? children : <span className="v2-muted text-sm font-medium">{empty}</span>}</div>
-    </section>
-  );
-}
-
-function IconBtn({ label, onClick, d }: { label: string; onClick: () => void; d: string }) {
-  return (
-    <button type="button" aria-label={label} onClick={onClick} className="grid h-11 w-11 place-items-center rounded-full" style={{ background: "var(--surface-2)" }}>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d={d} />
-      </svg>
-    </button>
   );
 }

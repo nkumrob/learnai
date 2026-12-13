@@ -15,6 +15,7 @@ export const PROMPT_CHALLENGES: Challenge[] = [
     minutes: 5,
     minutesBack: 90,
     lesson: { track: "productivity", module: "ai-for-meetings" },
+    concepts: ["summarise-actions", "output-format", "constraints"],
     config: {
       kind: "prompt",
       goal: "Write a prompt that turns any meeting transcript into a bullet list of action items, each with an owner and a due date if one was said. Nothing invented.",
@@ -75,6 +76,7 @@ export const PROMPT_CHALLENGES: Challenge[] = [
     minutes: 5,
     minutesBack: 120,
     lesson: { track: "prompting", module: "prompt-engineering-basics" },
+    concepts: ["context", "role-audience", "constraints"],
     config: {
       kind: "prompt",
       goal: "Write a prompt that drafts a warm reply to a customer email using ONLY this policy: returns within 30 days for a refund; 31-60 days for store credit; after 60 days, no returns. Under 100 words.",
@@ -126,6 +128,7 @@ export const PROMPT_CHALLENGES: Challenge[] = [
     minutes: 6,
     minutesBack: 120,
     lesson: { track: "productivity", module: "ai-for-job-search" },
+    concepts: ["context", "rewrite-tone", "constraints"],
     config: {
       kind: "prompt",
       goal: "Write a prompt that rewrites the CV summary to fit the job ad, using only facts already in the CV, and lists any job requirements the CV doesn't show.",
@@ -183,6 +186,7 @@ export const PROMPT_CHALLENGES: Challenge[] = [
     minutes: 5,
     minutesBack: 45,
     lesson: { track: "productivity", module: "ai-for-personal-finance" },
+    concepts: ["role-audience", "summarise-actions", "output-format"],
     config: {
       kind: "prompt",
       goal: "Write a prompt that turns an official letter into: what it's about (1 line), what I must do (steps), and the deadline. Plain words, no legal jargon, and say 'no deadline given' if there isn't one.",
@@ -237,6 +241,7 @@ export const PROMPT_CHALLENGES: Challenge[] = [
     minutes: 5,
     minutesBack: 90,
     lesson: { track: "productivity", module: "ai-as-a-tutor" },
+    concepts: ["tutor-mode", "constraints"],
     config: {
       kind: "prompt",
       goal: "Write a prompt that turns study notes into a short quiz: 3 questions, one at a time is fine, without giving the answers away.",
@@ -268,6 +273,7 @@ export const PROMPT_CHALLENGES: Challenge[] = [
     minutes: 6,
     minutesBack: 120,
     lesson: { track: "prompting", module: "prompt-tone-and-format" },
+    concepts: ["extract-structure", "output-format", "examples"],
     config: {
       kind: "prompt",
       goal: "Write a prompt that extracts name, item, quantity and deliveryDate from an order message and returns ONLY a JSON object with those four keys (use null when missing).",
@@ -286,4 +292,116 @@ export const PROMPT_CHALLENGES: Challenge[] = [
       ],
     },
   },
+  {
+    slug: "client-update-rewrite",
+    title: "Blunt update into a client message",
+    brief: "Turn an internal note into a warm, clear client email without losing a fact.",
+    lab: "prompt",
+    move: "write",
+    level: 2,
+    lenses: ["work", "own"],
+    minutes: 5,
+    minutesBack: 60,
+    lesson: { track: "prompting", module: "prompt-tone-and-format" },
+    concepts: ["rewrite-tone", "role-audience", "constraints"],
+    config: {
+      kind: "prompt",
+      goal: "Write a prompt that rewrites a blunt internal update into a short, warm message to the client: keep every date and number exactly, no internal slang or blame, under 90 words, and end with one clear next step for the client.",
+      starter: "Make this nicer for the client:\n\n{{input}}",
+      tightWords: 80,
+      hints: [
+        "Say who will read it: a client who doesn't know your team's names, tools or slang.",
+        "Add a rule: keep every date and number exactly as written.",
+        "Ask it to drop blame and jokes, and finish with one next step for the client.",
+      ],
+      checks: [
+        { kind: "maxWords", label: "Short enough for a client email (under 110 words)", max: 110 },
+        { kind: "excludes", label: "No slang or blame", terms: ["lol", "tbh", "not our fault", "dropped the ball", "moan", "messed up"] },
+      ],
+      cases: [
+        {
+          id: "case-1",
+          title: "Delayed homepage",
+          input: "Internal: design slipped again bc the vendor dropped the ball. New date for the homepage is 3 March, not 24 Feb. Tell Hollis Bakery. Not our fault tbh.",
+          checks: [{ kind: "includesAny", label: "Keeps the new date (3 March)", terms: ["3 march", "march 3", "3rd march", "march 3rd"] }],
+        },
+        {
+          id: "case-2",
+          title: "Price change",
+          input: "Internal: hosting goes up from $40 to $55/month from 1 June. Rivera Dental needs to OK it by 20 May or we pause renewals. They always moan about price lol.",
+          checks: [
+            { kind: "includesAll", label: "Keeps the new price ($55)", terms: ["55"] },
+            { kind: "includesAny", label: "Keeps the 20 May deadline", terms: ["20 may", "may 20", "20th may", "may 20th"] },
+          ],
+        },
+        {
+          id: "case-hidden",
+          title: "Hidden case",
+          hidden: true,
+          input: "Internal: bug in the booking form, some bookings from 6-8 April didn't save. Fixed now. Oak & Co should check those days against their emails. Dev messed up.",
+          checks: [{ kind: "includesAny", label: "Keeps the affected dates", terms: ["6-8 april", "6–8 april", "6 to 8 april", "6 and 8 april", "april 6", "6th"] }],
+        },
+      ],
+    },
+  },
+  {
+    slug: "compare-options",
+    title: "Compare options against what matters",
+    brief: "Get a fair side-by-side on your criteria, not the AI's favourite.",
+    lab: "prompt",
+    move: "research",
+    level: 2,
+    lenses: ["home", "own", "work", "study"],
+    minutes: 5,
+    minutesBack: 30,
+    lesson: { track: "prompting", module: "prompt-engineering-basics" },
+    concepts: ["compare-options", "output-format", "constraints"],
+    config: {
+      kind: "prompt",
+      goal: "Write a prompt that compares the options in a table against the buyer's criteria, uses only the facts given, writes 'not stated' for anything missing, and ends with one line on which option fits best and why.",
+      starter: "Which one should I pick?\n\n{{input}}",
+      tightWords: 70,
+      hints: [
+        "Ask for a table: one row per option, one column per criterion.",
+        "Add a rule: use only the facts given, and write 'not stated' if something is missing.",
+        "Finish with one line: which option fits best, and why.",
+      ],
+      checks: [
+        { kind: "regex", label: "Returns a table", pattern: "\\|.*\\|" },
+        { kind: "maxWords", label: "Easy to scan (under 170 words)", max: 170 },
+      ],
+      cases: [
+        {
+          id: "case-1",
+          title: "Laptops",
+          input: "Criteria: under $900, at least 10h battery, under 1.5kg.\nOptions:\nA) Nova 14 - $849, 12h battery, 1.4kg\nB) Vela Pro - $1,099, 15h battery, 1.2kg\nC) Basic 15 - $599, 7h battery, 1.9kg",
+          checks: [{ kind: "includesAll", label: "Covers all three laptops", terms: ["nova", "vela", "basic"] }],
+        },
+        {
+          id: "case-2",
+          title: "Gyms",
+          input: "Criteria: open before 7am, under $40/month, has a pool.\nOptions:\nA) FitHub - $35/month, opens 6am, no pool\nB) Aqua Club - $45/month, opens 5:30am, pool\nC) Town Leisure - $30/month, opens 7am, pool",
+          checks: [{ kind: "includesAll", label: "Covers all three gyms", terms: ["fithub", "aqua", "town"] }],
+        },
+        {
+          id: "case-hidden",
+          title: "Hidden case",
+          hidden: true,
+          input: "Criteria: good camera, under $500, 2-day battery.\nOptions:\nA) Pixelo 7 - $449, great camera\nB) Zen X - $399, 2-day battery, average camera\nC) Orbit S - $699, great camera, 2-day battery",
+          checks: [{ kind: "includesAny", label: "Marks the missing battery fact as not stated", terms: ["not stated", "unknown", "not given", "not mentioned", "not listed"] }],
+        },
+      ],
+    },
+  },
 ];
+
+/** Where each prompt's output ends up in real life (shown after a live run). */
+export const PROMPT_DESTINATIONS: Record<string, { app: "mail" | "chat" | "docs" | "sheets"; title: string }> = {
+  "meeting-to-actions": { app: "chat", title: "# launch-team" },
+  "policy-reply": { app: "mail", title: "Draft reply to customer" },
+  "cv-tailor": { app: "docs", title: "CV: profile summary" },
+  "letter-next-steps": { app: "docs", title: "My notes: what to do" },
+  "extract-to-json": { app: "sheets", title: "Orders" },
+  "client-update-rewrite": { app: "mail", title: "Draft to client" },
+  "compare-options": { app: "docs", title: "Shortlist" },
+};

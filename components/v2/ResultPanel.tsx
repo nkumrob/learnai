@@ -3,9 +3,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { Challenge } from "@/lib/v2/types";
-import { formatMinutes } from "@/lib/v2/moves";
+import { CONCEPT_BY_ID } from "@/lib/v2/concepts";
 import type { SubmitResult } from "./labs/types";
 import { Buddy, Stars } from "./Buddy";
+import { ConceptCard } from "./ConceptCard";
+import { OpenInTool } from "./OpenInTool";
 
 const GATE_NOTE: Record<string, string> = {
   "no-key": "Practice mode: no live AI model is connected, so we graded how your prompt is built. Live runs show real outputs.",
@@ -18,15 +20,20 @@ export function ResultPanel({
   result,
   blind,
   isCandidate,
+  submission,
 }: {
   challenge: Challenge;
   result: SubmitResult;
   blind?: boolean;
   isCandidate?: boolean;
+  /** What the learner submitted (used to take a prompt into their own tool). */
+  submission?: unknown;
 }) {
   const { outcome, ghost, attemptId } = result;
   const passed = outcome.passed;
   const mood = outcome.stars === 3 ? "cheer" : passed ? "happy" : "oops";
+  const concepts = (challenge.concepts ?? []).map((id) => CONCEPT_BY_ID[id]).filter(Boolean);
+  const prompt = challenge.lab === "prompt" ? String((submission as { prompt?: string } | undefined)?.prompt ?? "") : "";
 
   useEffect(() => {
     // A small burst only for a perfect run; everything else stays quiet.
@@ -42,16 +49,15 @@ export function ResultPanel({
   return (
     <section aria-live="polite" className="v2-card v2-card-lg v2-pop-in" key={attemptId}>
       <div className="flex flex-wrap items-center gap-5">
-        <Buddy mood={mood} color={passed ? "var(--c-green)" : "var(--c-orange)"} size={76} />
+        <Buddy mood={mood} size={76} />
         <div className="flex-1">
-          <div className="v2-kicker v2-muted">{passed ? "Passed" : "Not yet"}</div>
+          <div className="v2-kicker">{passed ? "Passed" : "Not yet"}</div>
           <div className="flex items-baseline gap-3">
             <span className="v2-display text-6xl">{outcome.score}</span>
-            <span className="v2-small v2-muted">/ 100</span>
-            <Stars n={outcome.stars} size={26} />
+            <Stars n={outcome.stars} size={22} />
           </div>
         </div>
-        {ghost && !isCandidate && (
+        {ghost && !isCandidate && ghost.attempts > 1 && (
           <div className="v2-soft flex items-center gap-3 px-4 py-3">
             <div className="text-center">
               <div className="v2-small v2-muted">First try</div>
@@ -68,20 +74,23 @@ export function ResultPanel({
         )}
       </div>
 
-      {outcome.gate && <p className="v2-soft mt-4 px-4 py-3 text-sm font-medium">{GATE_NOTE[outcome.gate] ?? ""}</p>}
+      {outcome.gate && <p className="v2-soft mt-4 px-4 py-3 text-sm">{GATE_NOTE[outcome.gate] ?? ""}</p>}
 
-      {!blind && outcome.hint && !passed && (
-        <div className="v2-card v2-card-sm v2-fill mt-5" style={{ ["--fill" as string]: "var(--c-yellow)" }}>
-          <div className="v2-kicker">Coach</div>
-          <p className="mt-1 text-[17px] font-medium">{outcome.hint}</p>
+      {!passed && !blind && (
+        <div className="mt-5 grid gap-4">
+          {outcome.hint && challenge.lab !== "prompt" && (
+            <div className="v2-card v2-card-sm">
+              <div className="v2-kicker">Coach</div>
+              <p className="mt-1 text-[17px]">{outcome.hint}</p>
+            </div>
+          )}
+          {concepts[0] && <ConceptCard concept={concepts[0]} />}
+          <p className="v2-small v2-muted">Change one thing and run it again.</p>
         </div>
       )}
 
       <details className="mt-5" open={!passed}>
-        <summary className="v2-small cursor-pointer">
-          {visible.filter((c) => c.pass).length} of {visible.length} checks passed
-          {hidden.length > 0 && ` · hidden tests ${hidden.filter((c) => c.pass).length}/${hidden.length}`}
-        </summary>
+        <summary className="v2-small cursor-pointer">What the checks found</summary>
         <ul className="mt-3 grid gap-2 md:grid-cols-2">
           {visible.map((c, i) => (
             <li key={i} className="v2-check" data-pass={c.pass}>
@@ -96,35 +105,24 @@ export function ResultPanel({
           {hidden.map((c, i) => (
             <li key={`h${i}`} className="v2-check" data-pass={c.pass}>
               <span className="v2-dot" aria-hidden>{c.pass ? "✓" : "✕"}</span>
-              <span>Hidden test {i + 1}</span>
+              <span>Hidden test</span>
             </li>
           ))}
         </ul>
       </details>
 
-      {passed && !isCandidate && <AfterPass challenge={challenge} attemptId={attemptId} />}
+      {passed && !isCandidate && <AfterPass challenge={challenge} attemptId={attemptId} concepts={concepts.map((c) => c.name)} prompt={prompt} />}
       {isCandidate && passed && (
-        <p className="v2-soft mt-5 px-4 py-3 font-medium">Submitted. The person who sent this link can now see your work.</p>
+        <p className="v2-soft mt-5 px-4 py-3">Submitted. The person who sent this link can now see your work.</p>
       )}
     </section>
   );
 }
 
-function AfterPass({ challenge, attemptId }: { challenge: Challenge; attemptId: string }) {
-  const [minutes, setMinutes] = useState(challenge.minutesBack);
-  const [saved, setSaved] = useState(false);
+function AfterPass({ challenge, attemptId, concepts, prompt }: { challenge: Challenge; attemptId: string; concepts: string[]; prompt: string }) {
   const [title, setTitle] = useState(challenge.title);
   const [published, setPublished] = useState<string | null>(null);
   const [pubError, setPubError] = useState<string | null>(null);
-
-  async function saveHours() {
-    await fetch("/api/v2/hours", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ challenge: challenge.slug, minutes, label: challenge.title }),
-    });
-    setSaved(true);
-  }
 
   async function publish() {
     setPubError(null);
@@ -138,47 +136,46 @@ function AfterPass({ challenge, attemptId }: { challenge: Challenge; attemptId: 
   }
 
   return (
-    <div className="mt-6 grid gap-4 md:grid-cols-2">
-      <div className="v2-card v2-card-sm v2-fill" style={{ ["--fill" as string]: "var(--c-green)" }}>
-        <div className="v2-kicker">Will you use this every week?</div>
-        <div className="mt-2 flex items-baseline gap-2">
-          <span className="v2-display whitespace-nowrap text-4xl">{formatMinutes(minutes)}</span>
-          <span className="v2-small">back per week (your estimate)</span>
+    <div className="mt-6 grid gap-5">
+      {concepts.length > 0 && (
+        <div>
+          <div className="v2-small v2-muted">You just used</div>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {concepts.map((n) => (
+              <span key={n} className="v2-tag" style={{ ["--fill" as string]: "var(--good-bg)" }}>✓ {n}</span>
+            ))}
+          </div>
         </div>
-        <label className="sr-only" htmlFor="mins">Minutes saved per week</label>
-        <input
-          id="mins"
-          type="range"
-          min={0}
-          max={300}
-          step={15}
-          value={minutes}
-          onChange={(e) => { setMinutes(Number(e.target.value)); setSaved(false); }}
-          className="mt-3 w-full accent-[var(--ink)]"
-        />
-        <button type="button" className="v2-btn v2-btn-ink v2-btn-sm mt-3" onClick={saveHours} disabled={saved}>
-          {saved ? "Added to your hours" : "Add to my hours"}
-        </button>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3">
+        <Link href="/v2/next" className="v2-btn v2-btn-primary">Keep going →</Link>
+        <Link href="/v2/skills" className="v2-btn v2-btn-sm">See my progress</Link>
       </div>
-      <div className="v2-card v2-card-sm">
-        <div className="v2-kicker">Share it so others can copy it</div>
+
+      {prompt.trim() && (
+        <div className="v2-soft p-4">
+          <div className="font-semibold">Now use it for real</div>
+          <p className="v2-muted mt-1 text-[15px]">Take your prompt into the tool you use and try it on your own work.</p>
+          <div className="mt-3"><OpenInTool prompt={prompt} /></div>
+        </div>
+      )}
+
+      <details>
+        <summary className="v2-small cursor-pointer">Share it so others can copy it</summary>
         {published ? (
-          <p className="mt-2 font-medium">
+          <p className="mt-3">
             Live in the gallery. <Link className="underline" href={`/v2/gallery/${published}`}>See your page →</Link>
           </p>
         ) : (
-          <>
+          <div className="mt-3 flex flex-col gap-3 sm:flex-row">
             <label className="sr-only" htmlFor="pubtitle">Title</label>
-            <input id="pubtitle" className="v2-input mt-2" value={title} maxLength={90} onChange={(e) => setTitle(e.target.value)} />
-            <button type="button" className="v2-btn v2-btn-primary v2-btn-sm mt-3" onClick={publish}>Publish to gallery</button>
-            {pubError && <p role="alert" className="mt-2 text-sm font-medium" style={{ color: "var(--bad)" }}>{pubError}</p>}
-          </>
+            <input id="pubtitle" className="v2-input" value={title} maxLength={90} onChange={(e) => setTitle(e.target.value)} />
+            <button type="button" className="v2-btn" onClick={publish}>Publish</button>
+          </div>
         )}
-      </div>
-      <div className="flex flex-wrap gap-3 md:col-span-2">
-        <Link href="/v2/labs" className="v2-btn v2-btn-sm">Next challenge →</Link>
-        <Link href="/v2/skills" className="v2-btn v2-btn-sm">See my progress</Link>
-      </div>
+        {pubError && <p role="alert" className="mt-2 text-sm" style={{ color: "var(--bad)" }}>{pubError}</p>}
+      </details>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 // LearnAI V2 shared types. Pure: safe on client and server.
+import type { ConceptId } from "./concepts";
 
 export type MoveId =
   | "write"
@@ -103,6 +104,9 @@ export interface Challenge {
   config: LabConfig;
   /** The V1 lesson this challenge practises, if any: track/module slug. */
   lesson?: { track: string; module: string };
+  /** Concepts this challenge practises (first = main one). Drives the gap map
+   *  and the concept card shown when someone gets stuck. */
+  concepts?: ConceptId[];
 }
 
 /** Result of grading one attempt. Same shape for every lab. */

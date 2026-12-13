@@ -3,8 +3,12 @@
 import { useState } from "react";
 import type { TastingLabConfig } from "@/lib/v2/types";
 import type { LabProps } from "./types";
-import { Buddy } from "../Buddy";
+import { TastingScene } from "../sim/tasting/TastingScene";
+import { surfaceFor } from "../sim/tasting/surfaces";
 
+// AI tasting: each answer appears in the app where you'd meet it (an email
+// draft, an assistant reply, an inbox, a doc). You decide what to send, use,
+// report or flag. Calm feedback, then the next one.
 export function TastingLab({ challenge, blind, onSubmit, busy }: LabProps) {
   const items = (challenge.config as TastingLabConfig).items;
   const [i, setI] = useState(0);
@@ -13,89 +17,69 @@ export function TastingLab({ challenge, blind, onSubmit, busy }: LabProps) {
   const item = items[i];
   const picked = answers[i];
   const revealed = picked !== undefined;
-  const right = answers.filter((a, k) => a === items[k].answer).length;
+  const surface = surfaceFor(item.id, item.mode);
+  const last = i === items.length - 1;
 
   function pick(n: number) {
-    if (revealed) return;
+    if (revealed || done) return;
     const next = [...answers];
     next[i] = n;
     setAnswers(next);
   }
 
   async function next() {
-    if (i < items.length - 1) setI(i + 1);
+    if (!last) setI(i + 1);
     else {
       setDone(true);
       await onSubmit({ answers });
     }
   }
 
-  const state = (n: number) => {
-    if (!revealed) return undefined;
-    if (n === item.answer) return "right";
-    if (n === picked) return "wrong";
-    return undefined;
-  };
+  const right = picked === item.answer;
 
   return (
-    <section className="v2-card v2-card-lg">
-      <div className="flex items-center justify-between gap-3">
-        <div className="v2-kicker">Round {Math.min(i + 1, items.length)} of {items.length}</div>
+    <section aria-label="AI tasting">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="max-w-2xl text-[16px] font-medium">{item.context}</p>
         <div className="flex gap-1.5" aria-hidden>
           {items.map((it, k) => (
             <span
               key={it.id}
-              className="h-3 w-7 rounded-full"
+              className="h-1.5 w-6 rounded-full transition-colors"
               style={{
-                border: "2px solid var(--line)",
-                background: answers[k] === undefined ? "var(--surface-2)" : answers[k] === it.answer ? "var(--good)" : "var(--bad)",
+                background:
+                  answers[k] === undefined
+                    ? k === i
+                      ? "var(--ink)"
+                      : "var(--line-strong)"
+                    : answers[k] === it.answer
+                      ? "var(--good)"
+                      : "var(--bad)",
               }}
             />
           ))}
         </div>
       </div>
 
-      <div className="mt-5 flex items-start gap-4">
-        <div className="hidden sm:block">
-          <Buddy mood={!revealed ? "think" : picked === item.answer ? "happy" : "oops"} size={64} color="var(--c-purple)" />
-        </div>
-        <div className="flex-1">
-          <p className="text-[17px] font-medium">{item.context}</p>
-          <h2 className="v2-h3 mt-2">{item.mode === "pick" ? "Which would you send?" : "Tap the sentence you can't trust."}</h2>
-        </div>
+      <div key={item.id} className="v2-pop-in">
+        <TastingScene item={item} surface={surface} picked={picked} onPick={pick} disabled={done} />
       </div>
 
-      <div className={item.mode === "pick" ? "mt-5 grid gap-3 md:grid-cols-2" : "mt-5 grid gap-2.5"}>
-        {item.options.map((opt, n) => (
-          <button
-            key={n}
-            type="button"
-            className="v2-option"
-            data-state={state(n)}
-            aria-pressed={picked === n}
-            onClick={() => pick(n)}
-            disabled={done}
-            style={item.mode === "pick" ? { alignItems: "flex-start", minHeight: 110, fontSize: 17, lineHeight: 1.45 } : undefined}
-          >
-            <span className="v2-key">{"ABCD"[n]}</span>
-            <span>{opt}</span>
-          </button>
-        ))}
+      <div aria-live="polite">
+        {revealed && (
+          <div className="v2-pop-in mt-4 flex flex-col gap-4 rounded-[var(--r)] border p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5" style={{ borderColor: "var(--line)", background: "var(--surface)" }}>
+            <p className="text-[15.5px] leading-relaxed">
+              <span className="font-semibold" style={{ color: right ? "var(--good)" : "var(--bad)" }}>
+                {right ? "Good eye. " : "Not this one. "}
+              </span>
+              {!blind && item.why}
+            </p>
+            <button type="button" className="v2-btn v2-btn-primary shrink-0" onClick={next} disabled={busy || done}>
+              {!last ? "Next →" : busy || done ? "Scoring…" : "See my result →"}
+            </button>
+          </div>
+        )}
       </div>
-
-      {revealed && (
-        <div className="v2-pop-in mt-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <p className="text-[17px] font-medium">
-            <span style={{ color: picked === item.answer ? "var(--good)" : "var(--bad)" }}>
-              {picked === item.answer ? "Nice eye. " : "Not quite. "}
-            </span>
-            {!blind && item.why}
-          </p>
-          <button type="button" className="v2-btn v2-btn-primary shrink-0" onClick={next} disabled={busy || done}>
-            {i < items.length - 1 ? "Next round →" : busy ? "Scoring…" : `Finish: ${right}/${items.length}`}
-          </button>
-        </div>
-      )}
     </section>
   );
 }

@@ -24,7 +24,7 @@ export const PATCH_NOTES: PatchNote[] = [
   {
     week: "2026-11-23",
     title: "Structured output everywhere",
-    note: "Automations increasingly expect clean JSON from AI steps. A prompt that returns the exact keys is worth hours.",
+    note: "Automations increasingly expect clean JSON from AI steps. A prompt that returns the exact keys makes the whole flow reliable.",
     challenge: "extract-to-json",
   },
 ];

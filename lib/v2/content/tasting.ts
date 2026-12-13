@@ -194,7 +194,76 @@ const ALMOST_RIGHT: TastingItem[] = [
   },
 ];
 
-export const TASTING_ITEMS: TastingItem[] = [...SPOT_THE_FAKE, ...SAFE_AND_FAIR, ...ALMOST_RIGHT];
+// AI makes scams fluent. The tell is the ask (money, codes, new details,
+// urgency, secrecy), not the spelling.
+const SCAM_OR_REAL: TastingItem[] = [
+  {
+    id: "s-bank",
+    mode: "pick",
+    context: "Two emails about your bank account. Which one would you report?",
+    options: [
+      "We blocked a payment of $482. If this wasn't you, verify your identity at secure-verify-banking.com within 30 minutes or your account will be frozen.",
+      "Your monthly statement for the account ending 2210 is ready. Open the app to view it.",
+    ],
+    answer: 0,
+    why: "A countdown, a threat and a link that isn't your bank's own site. Real banks send you to their app or the number on your card.",
+    tag: "scam",
+  },
+  {
+    id: "s-boss",
+    mode: "flaw",
+    context: "Your CEO messages you from a new account. Tap the line that gives it away.",
+    options: [
+      "Hi, are you at your desk?",
+      "I'm in a board meeting and can't talk.",
+      "I need you to buy six $100 gift cards for a client right now and send me the codes.",
+      "I'll pay you back tonight.",
+    ],
+    answer: 2,
+    why: "Gift cards, codes, urgency and “can't talk” are the classic boss scam. Check by calling them on the number you already have.",
+    tag: "scam",
+  },
+  {
+    id: "s-invoice",
+    mode: "pick",
+    context: "Two emails from a supplier you pay every month. Which one would you report?",
+    options: [
+      "Hi, attached is invoice #2231 for October, same bank details as usual. Thanks, Priya",
+      "Hi, please note our bank details have changed. Pay invoice #2231 to the new account below today to avoid late fees.",
+    ],
+    answer: 1,
+    why: "“Our bank details have changed” is the most common invoice scam. Confirm on a phone number you already know before paying anything.",
+    tag: "scam",
+  },
+  {
+    id: "s-voice",
+    mode: "flaw",
+    context: "A voicemail from “your son” on a number you don't know. Tap the line that should stop you.",
+    options: [
+      "Mum, it's me, I lost my phone so this is a friend's number.",
+      "I'm fine, don't worry.",
+      "Can you send £300 to this account for a train ticket? Please don't call, my battery is dying.",
+      "Love you.",
+    ],
+    answer: 2,
+    why: "Voices can now be cloned from a short clip. Money plus “don't call” means: hang up and call their usual number.",
+    tag: "scam",
+  },
+  {
+    id: "s-job",
+    mode: "pick",
+    context: "Two replies to your job applications. Which one would you report?",
+    options: [
+      "Congratulations! You've been selected for a remote data entry role at $45/hour. To start, pay a $60 equipment fee using the link below.",
+      "Thanks for applying to the Operations Assistant role. Could you share a few times next week for a 20-minute call?",
+    ],
+    answer: 0,
+    why: "Real employers never ask you to pay to start. A job offer with no interview and a fee is a scam.",
+    tag: "scam",
+  },
+];
+
+export const TASTING_ITEMS: TastingItem[] = [...SPOT_THE_FAKE, ...SAFE_AND_FAIR, ...ALMOST_RIGHT, ...SCAM_OR_REAL];
 
 export const TASTING_CHALLENGES: Challenge[] = [
   {
@@ -208,6 +277,7 @@ export const TASTING_CHALLENGES: Challenge[] = [
     minutes: 3,
     minutesBack: 30,
     lesson: { track: "fundamentals", module: "how-llms-work" },
+    concepts: ["spot-made-up", "check-sources"],
     config: { kind: "tasting", items: SPOT_THE_FAKE },
   },
   {
@@ -221,6 +291,7 @@ export const TASTING_CHALLENGES: Challenge[] = [
     minutes: 3,
     minutesBack: 30,
     lesson: { track: "fundamentals", module: "safe-ai-use" },
+    concepts: ["privacy", "bias-fairness", "scam-spotting", "when-not-ai"],
     config: { kind: "tasting", items: SAFE_AND_FAIR },
   },
   {
@@ -234,7 +305,22 @@ export const TASTING_CHALLENGES: Challenge[] = [
     minutes: 3,
     minutesBack: 30,
     lesson: { track: "fundamentals", module: "human-in-the-loop" },
+    concepts: ["spot-made-up", "check-sources", "when-not-ai"],
     config: { kind: "tasting", items: ALMOST_RIGHT },
+  },
+  {
+    slug: "scam-or-real",
+    title: "Scam or real?",
+    brief: "AI writes perfect scams now. Spot them by what they ask for.",
+    lab: "tasting",
+    move: "research",
+    level: 1,
+    lenses: ["work", "study", "jobs", "own", "home"],
+    minutes: 3,
+    minutesBack: 15,
+    lesson: { track: "fundamentals", module: "safe-ai-use" },
+    concepts: ["scam-spotting", "privacy"],
+    config: { kind: "tasting", items: SCAM_OR_REAL },
   },
 ];
 

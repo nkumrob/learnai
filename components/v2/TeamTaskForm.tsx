@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { MOVE_BY_ID, formatMinutes } from "@/lib/v2/moves";
+import { MOVE_BY_ID } from "@/lib/v2/moves";
 import type { MoveId } from "@/lib/v2/types";
 
 interface Suggestion { slug: string; title: string }
@@ -12,7 +12,8 @@ export function TeamTaskForm({ token, suggestions }: { token: string; suggestion
   const router = useRouter();
   const [member, setMember] = useState("");
   const [task, setTask] = useState("");
-  const [minutes, setMinutes] = useState(120);
+  // Time isn't asked: the audit shows where AI could help, not hours.
+  const minutes = 60;
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [added, setAdded] = useState<{ task: string; move: MoveId }[]>([]);
@@ -50,13 +51,6 @@ export function TeamTaskForm({ token, suggestions }: { token: string; suggestion
         <div>
           <label htmlFor="task" className="v2-kicker">What&apos;s eating your week?</label>
           <input id="task" className="v2-input mt-2" required minLength={3} maxLength={200} placeholder="e.g. answering the same supplier emails" value={task} onChange={(e) => setTask(e.target.value)} />
-        </div>
-        <div>
-          <label htmlFor="mins" className="v2-kicker flex justify-between">
-            <span>Roughly how long a week?</span>
-            <span className="v2-display text-xl">{formatMinutes(minutes)}</span>
-          </label>
-          <input id="mins" type="range" min={15} max={600} step={15} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} className="mt-3 w-full accent-[var(--ink)]" />
         </div>
         <button type="submit" className="v2-btn v2-btn-primary v2-btn-block" disabled={busy || !member.trim() || task.trim().length < 3}>
           {busy ? "Adding…" : "Add this task"}

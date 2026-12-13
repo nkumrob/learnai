@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTeam, listTeamTasks } from "@/lib/server/v2/db";
-import { MOVES, formatMinutes } from "@/lib/v2/moves";
+import { MOVES } from "@/lib/v2/moves";
 import { challengesForMove } from "@/lib/v2/challenges";
 import type { MoveId } from "@/lib/v2/types";
 import { TeamTaskForm } from "@/components/v2/TeamTaskForm";
@@ -71,23 +71,25 @@ function ManagerView({ tasks }: { tasks: { member: string; task: string; move: M
   const grid = new Map<string, number>();
   const perMove = new Map<MoveId, number>();
   for (const t of tasks) {
-    grid.set(`${t.member}|${t.move}`, (grid.get(`${t.member}|${t.move}`) ?? 0) + t.minutes);
-    perMove.set(t.move, (perMove.get(t.move) ?? 0) + t.minutes);
+    grid.set(`${t.member}|${t.move}`, (grid.get(`${t.member}|${t.move}`) ?? 0) + 1);
+  }
+  for (const m of MOVES) {
+    const people = new Set(tasks.filter((t) => t.move === m.id).map((t) => t.member)).size;
+    if (people) perMove.set(m.id, people);
   }
   const max = Math.max(1, ...grid.values());
-  const total = tasks.reduce((s, t) => s + t.minutes, 0);
   const ranked = MOVES.filter((m) => perMove.get(m.id)).sort((a, b) => (perMove.get(b.id) ?? 0) - (perMove.get(a.id) ?? 0));
 
   return (
     <section className="v2-wrap pb-12">
       <div className="grid gap-5 lg:grid-cols-[1fr_2fr]">
         <div className="v2-card v2-card-lg v2-fill flex flex-col justify-between gap-4" style={{ ["--fill" as string]: "var(--c-yellow)" }}>
-          <div className="v2-kicker">Time on tasks AI can help with</div>
+          <div className="v2-kicker">Where AI could help your team</div>
           <div>
-            <div className="v2-display text-6xl md:text-7xl">{formatMinutes(total)}</div>
-            <div className="text-lg font-semibold">a week, across {members.length} {members.length === 1 ? "person" : "people"}</div>
+            <div className="v2-display text-6xl md:text-7xl">{ranked.length ? ranked[0].name : "—"}</div>
+            <div className="text-lg font-medium">is the most common need across {members.length} {members.length === 1 ? "person" : "people"}</div>
           </div>
-          <p className="v2-small">Self-reported estimates from your team. Real savings depend on how much each task changes.</p>
+          <p className="v2-small">From what your team said takes their time. Each person&apos;s gap scan shows who needs which skill.</p>
         </div>
 
         <div className="v2-card v2-card-lg overflow-hidden">
@@ -117,7 +119,7 @@ function ManagerView({ tasks }: { tasks: { member: string; task: string; move: M
                         return (
                           <td
                             key={m.id}
-                            title={v ? `${member}: ${formatMinutes(v)} on ${m.name}` : undefined}
+                            title={v ? `${member}: ${m.name}` : undefined}
                             className="h-11 rounded-lg text-center text-[11px] font-semibold"
                             style={{
                               background: v ? `color-mix(in srgb, ${m.color} ${30 + Math.round((v / max) * 70)}%, var(--surface))` : "var(--surface-2)",
@@ -125,7 +127,7 @@ function ManagerView({ tasks }: { tasks: { member: string; task: string; move: M
                               color: v ? "var(--on-color)" : "transparent",
                             }}
                           >
-                            {v ? formatMinutes(v) : "·"}
+                            {v ? "●".repeat(Math.min(v, 3)) : "·"}
                           </td>
                         );
                       })}
@@ -148,7 +150,7 @@ function ManagerView({ tasks }: { tasks: { member: string; task: string; move: M
                 <li key={m.id} className="v2-card v2-card-sm w-[78vw] max-w-[340px] md:w-auto md:max-w-none">
                   <div className="flex items-center justify-between gap-2">
                     <span className="v2-tag" style={{ ["--fill" as string]: m.color }}>{m.name}</span>
-                    <span className="v2-display text-xl">{formatMinutes(perMove.get(m.id) ?? 0)}</span>
+                    <span className="v2-small">{perMove.get(m.id)} {perMove.get(m.id) === 1 ? "person" : "people"}</span>
                   </div>
                   <ul className="mt-3 space-y-1.5">
                     {labs.map((c) => (
