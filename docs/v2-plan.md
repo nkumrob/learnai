@@ -37,6 +37,28 @@ _Proposal, 13 Dec 2026. V1 keeps running; V2 is built beside it. Sources at the 
 - **Safety is taught from the start:** the box warns against pasting private data, which is itself lesson one.
 - **The 3-question placement stays** for people who prefer it.
 
+#### How "your job" scales to every job, and to people without one
+- **Model the task, not the job.** O*NET describes about 900 occupations with the same 41 "work activities". The things AI actually helps with reduce to nine **moves**:
+  - write and rewrite
+  - summarise and understand
+  - research and decide
+  - plan
+  - analyse numbers
+  - create (slides, images)
+  - reply and communicate
+  - learn with a tutor
+  - automate a repeated step
+- **Each move has challenge templates with slots.** The AI fills the slots from what you typed: the teacher's essays, the job seeker's CV, the café owner's menu.
+- **The rubric belongs to the move, not the job,** so grading stays consistent and level certificates stay comparable. Personal challenges are practice and portfolio material. Certificates still test standard challenges.
+- **Life counts as much as work.** Personal use is 42% of Claude.ai conversations (Anthropic Economic Index, Mar 2026). The first question is therefore "Where do you want time back?", with these lenses:
+  - **At work.**
+  - **Studying.** Learning with AI without cheating: tutor mode, citing sources.
+  - **Job hunting.** CV, mock interviews, and a portfolio that proves skill. The Stanford LinkedIn study found the biggest gains for the least employable learners.
+  - **My own thing.** Side business or creator.
+  - **Home, money and family.** Letters, bills, school forms, and checking health information. AI tasting doubles as scam- and fake-spotting.
+- **For people without a job, hours back becomes wins,** e.g. "applications sent", "letters done", "a study plan made".
+- **The existing `/for/<role>` pages become pre-filled lenses,** so SEO keeps working.
+
 ### 2. Judgment training ("AI tasting")
 - Fast rounds where you are the grader. Two AI answers appear and you pick the better one, then tap the invented fact, the leaked customer email, the subtle bias.
 - **It's like a wine tasting for AI output:** fun, quick and repeatable. It trains the one skill that survives every model change.
