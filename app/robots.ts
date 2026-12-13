@@ -37,7 +37,7 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         // /api stays private. Cert issuance is per-session; only the public
         // /verify/[token] surface is indexable (handled below).
-        disallow: ["/api/", "/track/*/certificate"],
+        disallow: ["/api/", "/admin", "/track/*/certificate"],
       },
       ...ALLOW_AI_BOTS.map((userAgent) => ({ userAgent, allow: "/" })),
       ...BLOCK_AI_BOTS.map((userAgent) => ({ userAgent, disallow: "/" })),

@@ -27,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/", 1.0, "weekly"),
     entry("/placement", 0.8, "monthly"),
     entry("/about", 0.6, "monthly"),
+    entry("/partners", 0.5, "monthly"),
   ];
 
   const tracks: MetadataRoute.Sitemap = TRACK_DEFS.map((t) =>

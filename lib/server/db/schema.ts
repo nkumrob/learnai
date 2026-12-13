@@ -74,6 +74,16 @@ const STATEMENTS = [
     expires_at INTEGER NOT NULL,
     used_at TEXT
   )`,
+  // Partnership / organization training inquiries from /partners.
+  `CREATE TABLE IF NOT EXISTS partner_requests (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    organization TEXT NOT NULL,
+    interest TEXT NOT NULL,
+    message TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  )`,
 ];
 
 // Additive columns introduced by the v2 redesign. Each is applied with a
@@ -95,6 +105,10 @@ const ADDITIVE_COLUMNS: AddColumn[] = [
   { table: "sessions", column: "last_passed_at", spec: "INTEGER" },
   { table: "sessions", column: "last_seen_at", spec: "INTEGER" },
   { table: "sessions", column: "account_id", spec: "TEXT" },
+  // sessions — coarse visitor location from Vercel geo headers (no IPs)
+  { table: "sessions", column: "country", spec: "TEXT" },
+  { table: "sessions", column: "region", spec: "TEXT" },
+  { table: "sessions", column: "city", spec: "TEXT" },
   // progress — streak source + time-on-task
   { table: "progress", column: "passed_at", spec: "INTEGER" },
   { table: "progress", column: "time_spent_seconds", spec: "INTEGER NOT NULL DEFAULT 0" },

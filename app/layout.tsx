@@ -139,6 +139,7 @@ export default function RootLayout({
       >
         <JsonLd data={orgJsonLd} />
         <div className="relative z-[1] flex min-h-full flex-col">
+          <PartnerBanner />
           <SiteHeader />
           <main className="flex-1">{children}</main>
           <SiteFooter />
@@ -150,6 +151,24 @@ export default function RootLayout({
   );
 }
 
+function PartnerBanner() {
+  return (
+    <Link
+      href="/partners"
+      className="no-print group block bg-accent px-5 py-2 text-center text-sm font-medium text-accent-ink transition-colors hover:bg-accent-hover"
+    >
+      <span className="hidden sm:inline">
+        Schools, companies and organizations: we&apos;re looking for partners
+        to bring practical AI training to your people.{" "}
+      </span>
+      <span className="sm:hidden">Partner with LearnAI on AI training. </span>
+      <span className="whitespace-nowrap underline underline-offset-2">
+        Work with us →
+      </span>
+    </Link>
+  );
+}
+
 function SiteHeader() {
   return (
     <header className="no-print sticky top-0 z-20 border-b border-line bg-paper/90 shadow-[0_1px_12px_rgba(26,24,19,0.04)] backdrop-blur-md">
@@ -158,6 +177,12 @@ function SiteHeader() {
           <Logo />
         </Link>
         <div className="flex items-center gap-2 sm:gap-3">
+          <Link
+            href="/partners"
+            className="hidden text-sm font-medium text-ink-2 transition-colors hover:text-accent md:inline-block"
+          >
+            Partner with us
+          </Link>
           <ThemeToggle />
           <Link
             href="/signin"
@@ -227,6 +252,7 @@ function SiteFooter() {
             items={[
               { label: "The journey", href: "/#journey" },
               { label: "How it works", href: "/#sample-lesson" },
+              { label: "Partner with us", href: "/partners" },
             ]}
           />
         </div>
@@ -234,8 +260,16 @@ function SiteFooter() {
       <div className="border-t border-line/60">
         <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-2 px-5 py-5 text-xs text-ink-3 sm:flex-row sm:items-center sm:px-8">
           <span>© {new Date().getFullYear()} LearnAI. Free and open to everyone.</span>
-          <span className="font-mono tabular-nums">
-            v2 · built with patience
+          <span>
+            Built with passion by{" "}
+            <a
+              href="https://www.linkedin.com/in/appiahrobert/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-ink-2 underline underline-offset-2 transition-colors hover:text-accent"
+            >
+              Robert Appiah
+            </a>
           </span>
         </div>
       </div>

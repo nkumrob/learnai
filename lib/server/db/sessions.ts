@@ -56,6 +56,19 @@ export async function createSession(id: string): Promise<Session> {
   return (await getSession(id))!;
 }
 
+/** Saves coarse visitor location the first time we learn it. */
+export async function setLocationIfMissing(
+  id: string,
+  geo: { country: string; region: string | null; city: string | null },
+): Promise<void> {
+  await ensureSchema();
+  await getDb().execute({
+    sql: `UPDATE sessions SET country = ?, region = ?, city = ?
+          WHERE id = ? AND country IS NULL`,
+    args: [geo.country, geo.region, geo.city, id],
+  });
+}
+
 export async function touchSeen(id: string): Promise<void> {
   await ensureSchema();
   await getDb().execute({
