@@ -50,7 +50,7 @@ export function HireForm({ groups }: { groups: Group[] }) {
     return (
       <div className="v2-card v2-card-lg v2-pop-in">
         <h2 className="v2-h2">Your link is ready.</h2>
-        <p className="v2-muted mt-3 font-semibold">{label} · {pickedTitle}</p>
+        <p className="v2-muted mt-3 font-medium">{label} · {pickedTitle}</p>
         <LinkRow title="Send this to candidates" url={candidate} fill="var(--c-green)" />
         <LinkRow title="Keep this one private: it shows everyone's work" url={results} fill="var(--c-yellow)" />
         <button type="button" className="v2-btn mt-6" onClick={() => { setMade(null); setPicked(null); setLabel(""); }}>
@@ -82,8 +82,8 @@ export function HireForm({ groups }: { groups: Group[] }) {
                     <span className="v2-tag">Level {c.level}</span>
                     <span className="v2-small">{c.minutes} min</span>
                   </span>
-                  <span className="text-lg font-extrabold leading-tight">{c.title}</span>
-                  <span className={`text-[14px] font-semibold ${on ? "" : "v2-muted"}`}>{c.brief}</span>
+                  <span className="text-lg font-semibold leading-tight">{c.title}</span>
+                  <span className={`text-[14px] font-medium ${on ? "" : "v2-muted"}`}>{c.brief}</span>
                 </label>
               );
             })}
@@ -100,7 +100,7 @@ export function HireForm({ groups }: { groups: Group[] }) {
           {busy ? "Creating…" : "Create the link →"}
         </button>
       </div>
-      {err && <p role="alert" className="font-bold" style={{ color: "var(--bad)" }}>{err}</p>}
+      {err && <p role="alert" className="font-semibold" style={{ color: "var(--bad)" }}>{err}</p>}
     </form>
   );
 }
@@ -110,7 +110,7 @@ function LinkRow({ title, url, fill }: { title: string; url: string; fill: strin
     <div className="v2-soft v2-fill mt-5 p-4" style={{ ["--fill" as string]: fill }}>
       <div className="v2-kicker">{title}</div>
       <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <code className="v2-mono min-w-0 flex-1 break-all text-[14px] font-semibold">{url}</code>
+        <code className="v2-mono min-w-0 flex-1 break-all text-[14px] font-medium">{url}</code>
         <CopyButton text={url} />
       </div>
     </div>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { StartBox } from "@/components/v2/StartBox";
 import { MiniTasting } from "@/components/v2/MiniTasting";
 import { Buddy } from "@/components/v2/Buddy";
+import { LabGlyph } from "@/components/v2/LabGlyph";
 import { JsonLd } from "@/components/JsonLd";
 import { CHALLENGES, LAB_INFO } from "@/lib/v2/challenges";
 import { TASTING_ITEMS } from "@/lib/v2/content/tasting";
@@ -62,7 +63,7 @@ export default async function V2Home() {
               <br />
               <span className="v2-accent-text">Which would you send?</span>
             </h2>
-            <p className="v2-muted max-w-sm font-semibold">Tips go stale every model update. Spotting a wrong answer never does.</p>
+            <p className="v2-muted max-w-sm font-medium">Tips go stale every model update. Spotting a wrong answer never does.</p>
           </div>
           <div className="mt-8">
             <MiniTasting item={TASTING_ITEMS[0]} />
@@ -77,19 +78,22 @@ export default async function V2Home() {
           <Link href="/v2/labs" className="v2-btn v2-btn-sm">All {CHALLENGES.length} challenges →</Link>
         </div>
         <div className="v2-rail mt-8 md:grid md:grid-cols-5 md:overflow-visible">
-          {labs.map(([kind, info], i) => {
+          {labs.map(([kind, info]) => {
             const count = CHALLENGES.filter((c) => c.lab === kind).length;
             return (
               <Link
                 key={kind}
                 href={`/v2/labs#${kind}`}
                 className="v2-card v2-fill v2-press flex w-[72vw] max-w-[260px] flex-col justify-between md:w-auto md:max-w-none"
-                style={{ ["--fill" as string]: info.color, minHeight: 200 + i * 28 }}
+                style={{ ["--fill" as string]: info.color, minHeight: 210 }}
               >
-                <span className="v2-tag v2-tag-plain">{count} challenges</span>
+                <span className="flex items-start justify-between gap-2">
+                  <LabGlyph kind={kind} size={64} />
+                  <span className="v2-small opacity-70">{count}</span>
+                </span>
                 <span>
                   <span className="v2-h3 block">{info.name}</span>
-                  <span className="mt-1 block text-[15px] font-semibold">{info.blurb}</span>
+                  <span className="mt-1 block text-[14.5px] opacity-75">{info.blurb}</span>
                 </span>
               </Link>
             );
@@ -97,7 +101,7 @@ export default async function V2Home() {
         </div>
         <ol className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {["Try it in a live sandbox", "Auto-check, with hidden tests", "Coach hint, never the answer", "Retry and earn up to 3 stars", "Saved to your portfolio"].map((s, i) => (
-            <li key={s} className="v2-soft flex items-center gap-3 p-4 font-bold">
+            <li key={s} className="v2-soft flex items-center gap-3 p-4 font-semibold">
               <span className="v2-key" aria-hidden>{i + 1}</span>
               {s}
             </li>
@@ -110,7 +114,7 @@ export default async function V2Home() {
         <div className="v2-wrap v2-section grid gap-6 lg:grid-cols-[1fr_1.1fr]">
           <div>
             <h2 className="v2-h2">See yourself get better.</h2>
-            <p className="mt-4 max-w-md text-lg font-semibold">
+            <p className="mt-4 max-w-md text-lg font-medium">
               Your first try is saved. Later you redo it blind and see both side by side. Every workflow you keep using adds to your hours back.
             </p>
             <Link href="/v2/skills" className="v2-btn v2-btn-ink mt-6">See my progress →</Link>
@@ -132,7 +136,7 @@ export default async function V2Home() {
             <div className="v2-card">
               <div className="v2-kicker v2-muted">Hours back · example</div>
               <div className="v2-display mt-2 text-5xl">4.5 h<span className="text-2xl">/week</span></div>
-              <ul className="mt-3 space-y-1.5 text-[15px] font-semibold">
+              <ul className="mt-3 space-y-1.5 text-[15px] font-medium">
                 <li className="flex justify-between"><span>Email replies</span><span>2 h</span></li>
                 <li className="flex justify-between"><span>Meeting actions</span><span>1.5 h</span></li>
                 <li className="flex justify-between"><span>Order data</span><span>1 h</span></li>
@@ -142,7 +146,7 @@ export default async function V2Home() {
               <Buddy mood="cheer" size={64} color="var(--c-pink)" />
               <div>
                 <div className="v2-h3">A portfolio, not just a certificate</div>
-                <p className="v2-muted mt-1 font-semibold">Your best work, skill map and hours on one public page. Add it to LinkedIn.</p>
+                <p className="v2-muted mt-1 font-medium">Your best work, skill map and hours on one public page. Add it to LinkedIn.</p>
               </div>
             </div>
           </div>
@@ -158,12 +162,12 @@ export default async function V2Home() {
               <Link key={g.slug} href={`/v2/gallery/${g.slug}`} className="v2-card v2-press w-[78vw] max-w-[340px] md:w-auto md:max-w-none">
                 <div className="v2-kicker v2-muted">{g.forks} forks · score {g.score}</div>
                 <div className="v2-h3 mt-2">{g.title}</div>
-                <p className="v2-muted mt-2 line-clamp-2 text-[15px] font-semibold">{g.summary}</p>
+                <p className="v2-muted mt-2 line-clamp-2 text-[15px] font-medium">{g.summary}</p>
               </Link>
             ))}
           </div>
         ) : (
-          <p className="v2-muted mt-4 max-w-lg text-lg font-semibold">
+          <p className="v2-muted mt-4 max-w-lg text-lg font-medium">
             The gallery fills up as people pass a lab and publish what they built. Be the first.
           </p>
         )}
@@ -171,12 +175,12 @@ export default async function V2Home() {
           <Link href="/v2/teams" className="v2-card v2-card-lg v2-fill v2-press" style={{ ["--fill" as string]: "var(--c-blue)" }}>
             <div className="v2-kicker">For managers</div>
             <div className="v2-h3 mt-2">Team AI audit</div>
-            <p className="mt-2 font-semibold">Everyone names what eats their week. You get a heat map of where AI helps and who needs which lab.</p>
+            <p className="mt-2 font-medium">Everyone names what eats their week. You get a heat map of where AI helps and who needs which lab.</p>
           </Link>
           <Link href="/v2/hire" className="v2-card v2-card-lg v2-fill v2-press" style={{ ["--fill" as string]: "var(--c-pink)" }}>
             <div className="v2-kicker">For hiring</div>
             <div className="v2-h3 mt-2">Hire with a challenge</div>
-            <p className="mt-2 font-semibold">Send candidates a free 5-minute AI task. See their actual work, not just a CV line.</p>
+            <p className="mt-2 font-medium">Send candidates a free 5-minute AI task. See their actual work, not just a CV line.</p>
           </Link>
         </div>
       </section>
@@ -208,7 +212,7 @@ export default async function V2Home() {
               </Link>
             ))}
           </div>
-          <p className="v2-muted mt-6 font-semibold">Finish a level, pass every check, and earn a certificate anyone can verify.</p>
+          <p className="v2-muted mt-6 font-medium">Finish a level, pass every check, and earn a certificate anyone can verify.</p>
         </div>
       </section>
     </main>

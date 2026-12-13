@@ -50,7 +50,7 @@ export function TeamCreate() {
       <div className="flex-1">
         <label htmlFor="team" className="v2-kicker">Team name</label>
         <input id="team" className="v2-input mt-2" required minLength={2} maxLength={80} placeholder="e.g. Customer support" value={name} onChange={(e) => setName(e.target.value)} />
-        {err && <p role="alert" className="mt-2 text-sm font-bold" style={{ color: "var(--bad)" }}>{err}</p>}
+        {err && <p role="alert" className="mt-2 text-sm font-semibold" style={{ color: "var(--bad)" }}>{err}</p>}
       </div>
       <button type="submit" className="v2-btn v2-btn-primary" disabled={busy || name.trim().length < 2}>
         {busy ? "Creating…" : "Start the audit →"}
@@ -64,7 +64,7 @@ function Row({ title, url, fill }: { title: string; url: string; fill: string })
     <div className="v2-soft v2-fill p-4" style={{ ["--fill" as string]: fill }}>
       <div className="v2-kicker">{title}</div>
       <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <code className="v2-mono min-w-0 flex-1 break-all text-[14px] font-semibold">{url}</code>
+        <code className="v2-mono min-w-0 flex-1 break-all text-[14px] font-medium">{url}</code>
         <CopyButton text={url} />
       </div>
     </div>

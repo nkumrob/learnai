@@ -29,7 +29,7 @@ export function VerifyForm() {
       <div className="flex-1">
         <label htmlFor="cert" className="v2-kicker">Certificate link or code</label>
         <input id="cert" className="v2-input mt-2" placeholder="https://learnai.to/verify/…" value={value} onChange={(e) => { setValue(e.target.value); setErr(null); }} />
-        {err && <p role="alert" className="mt-2 text-sm font-bold" style={{ color: "var(--bad)" }}>{err}</p>}
+        {err && <p role="alert" className="mt-2 text-sm font-semibold" style={{ color: "var(--bad)" }}>{err}</p>}
       </div>
       <button type="submit" className="v2-btn v2-btn-primary" disabled={!value.trim()}>Check it →</button>
     </form>

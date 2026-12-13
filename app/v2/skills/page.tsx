@@ -27,7 +27,7 @@ export default async function SkillsPage() {
       <section className="flex flex-col gap-6 py-8 md:flex-row md:items-end md:justify-between md:py-12">
         <div>
           <h1 className="v2-h1">Your progress</h1>
-          <p className="v2-muted mt-3 text-lg font-semibold">
+          <p className="v2-muted mt-3 text-lg font-medium">
             {empty ? "Nothing yet. Your first challenge takes 3 minutes." : `${passed.length} of ${CHALLENGES.length} challenges passed.`}
           </p>
         </div>
@@ -54,7 +54,7 @@ export default async function SkillsPage() {
           <Buddy mood="happy" size={70} color="var(--surface)" />
           <div>
             <div className="v2-h3">Start with Spot the fake</div>
-            <p className="font-semibold">Five rounds, three minutes. Your skill map starts filling in.</p>
+            <p className="font-medium">Five rounds, three minutes. Your skill map starts filling in.</p>
           </div>
         </Link>
       )}
@@ -67,7 +67,7 @@ export default async function SkillsPage() {
           <div className="mt-4 grid place-items-center"><SkillRadar skills={p.skills} /></div>
           <ul className="mt-4 grid grid-cols-2 gap-2">
             {p.skills.map((s) => (
-              <li key={s.id} className="v2-soft flex items-center justify-between px-3 py-2 text-[15px] font-bold">
+              <li key={s.id} className="v2-soft flex items-center justify-between px-3 py-2 text-[15px] font-semibold">
                 <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full" style={{ background: s.color, border: "2px solid var(--line)" }} />{s.name}</span>
                 <span>{s.level}</span>
               </li>
@@ -84,13 +84,13 @@ export default async function SkillsPage() {
           {p.hours.length ? (
             <ul className="mt-5 space-y-2">
               {p.hours.map((h) => (
-                <li key={h.challenge} className="v2-card v2-card-sm flex justify-between gap-3 font-bold" style={{ color: "var(--ink)" }}>
+                <li key={h.challenge} className="v2-card v2-card-sm flex justify-between gap-3 font-semibold" style={{ color: "var(--ink)" }}>
                   <span>{h.label}</span><span>{formatMinutes(h.minutes)}</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-5 font-semibold">Pass a challenge and tap &ldquo;Add to my hours&rdquo; to start your ledger.</p>
+            <p className="mt-5 font-medium">Pass a challenge and tap &ldquo;Add to my hours&rdquo; to start your ledger.</p>
           )}
         </section>
       </div>
@@ -98,7 +98,7 @@ export default async function SkillsPage() {
       {/* Ghost replay */}
       <section className="mt-10">
         <h2 className="v2-h2">Ghost replay</h2>
-        <p className="v2-muted mt-2 font-semibold">Your first try against your best. Replay blind to prove it stuck.</p>
+        <p className="v2-muted mt-2 font-medium">Your first try against your best. Replay blind to prove it stuck.</p>
         {p.progress.length ? (
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {p.progress.map((g) => {
@@ -124,7 +124,7 @@ export default async function SkillsPage() {
             })}
           </div>
         ) : (
-          <p className="v2-soft mt-6 p-5 font-semibold">Your attempts will line up here.</p>
+          <p className="v2-soft mt-6 p-5 font-medium">Your attempts will line up here.</p>
         )}
       </section>
 
@@ -133,17 +133,17 @@ export default async function SkillsPage() {
         <Link href={`/v2/labs/${daily.slug}`} className="v2-card v2-fill v2-press" style={{ ["--fill" as string]: "var(--c-yellow)" }}>
           <div className="v2-kicker">Today · 1 challenge keeps the streak</div>
           <div className="v2-h3 mt-2">{daily.title}</div>
-          <p className="mt-1 font-semibold">{daily.minutes} min →</p>
+          <p className="mt-1 font-medium">{daily.minutes} min →</p>
         </Link>
         <Link href="/v2/review" className="v2-card v2-press">
           <div className="v2-kicker v2-muted">Spaced review</div>
           <div className="v2-display mt-2 text-5xl">{p.reviews.due}</div>
-          <p className="v2-muted font-semibold">due now{p.reviews.upcoming ? ` · ${p.reviews.upcoming} coming back later` : ""}</p>
+          <p className="v2-muted font-medium">due now{p.reviews.upcoming ? ` · ${p.reviews.upcoming} coming back later` : ""}</p>
         </Link>
         <Link href={`/v2/labs/${note.challenge}`} className="v2-card v2-press">
           <div className="v2-kicker v2-muted">Patch notes · week of {note.week}</div>
           <div className="v2-h3 mt-2">{note.title}</div>
-          <p className="v2-muted mt-1 text-[15px] font-semibold">{note.note}</p>
+          <p className="v2-muted mt-1 text-[15px] font-medium">{note.note}</p>
         </Link>
       </section>
 
@@ -166,7 +166,7 @@ export default async function SkillsPage() {
       <section className="mt-10 grid gap-6 md:grid-cols-2">
         <div className="v2-card v2-card-lg">
           <h2 className="v2-h3">Your portfolio</h2>
-          <p className="v2-muted mb-4 mt-1 font-semibold">One page with your skill map, hours back, best work and certificates.</p>
+          <p className="v2-muted mb-4 mt-1 font-medium">One page with your skill map, hours back, best work and certificates.</p>
           <ProfileForm initialName={p.profile?.displayName ?? ""} initialPublic={p.profile?.isPublic ?? true} handle={p.profile?.handle ?? null} />
         </div>
         <div className="v2-card v2-card-lg">
@@ -174,11 +174,11 @@ export default async function SkillsPage() {
           {p.certs.length ? (
             <ul className="mt-4 space-y-2">
               {p.certs.map((c) => (
-                <li key={c.verifyToken}><Link href={`/verify/${c.verifyToken}`} className="v2-soft flex justify-between p-3 font-bold"><span>{c.trackTitle}</span><span>Verify →</span></Link></li>
+                <li key={c.verifyToken}><Link href={`/verify/${c.verifyToken}`} className="v2-soft flex justify-between p-3 font-semibold"><span>{c.trackTitle}</span><span>Verify →</span></Link></li>
               ))}
             </ul>
           ) : (
-            <p className="v2-muted mt-3 font-semibold">Finish a level of the course to earn one. <Link className="underline" href="/placement">Find your level →</Link></p>
+            <p className="v2-muted mt-3 font-medium">Finish a level of the course to earn one. <Link className="underline" href="/placement">Find your level →</Link></p>
           )}
         </div>
       </section>

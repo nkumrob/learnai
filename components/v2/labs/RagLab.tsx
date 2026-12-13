@@ -17,7 +17,7 @@ const OUTCOME: Record<RagQuestionRun["outcome"], { label: string; fill: string }
   grounded: { label: "From the document", fill: "var(--c-green)" },
   idk: { label: "I don't know", fill: "var(--c-blue)" },
   wrong: { label: "Pieced together", fill: "var(--c-yellow)" },
-  guessed: { label: "Made up", fill: "#ffb3a3" },
+  guessed: { label: "Made up", fill: "var(--bad-bg)" },
 };
 
 const SIZES: { id: ChunkSize; label: string; note: string }[] = [
@@ -66,7 +66,7 @@ export function RagLab({ challenge, initial, blind, onSubmit, busy }: LabProps) 
       <div className="flex min-w-0 flex-col gap-5">
         <div className="v2-soft p-4">
           <div className="v2-kicker">The job</div>
-          <p className="mt-1 text-[15px] font-semibold leading-snug">{config.goal}</p>
+          <p className="mt-1 text-[15px] font-medium leading-snug">{config.goal}</p>
         </div>
 
         <fieldset>
@@ -110,7 +110,7 @@ export function RagLab({ challenge, initial, blind, onSubmit, busy }: LabProps) 
         </div>
 
         <details className="v2-card v2-card-sm">
-          <summary className="cursor-pointer font-extrabold">
+          <summary className="cursor-pointer font-semibold">
             {config.docTitle} <span className="v2-muted text-sm">· {config.passages.length} passages</span>
           </summary>
           <div className="mt-3 flex flex-col gap-3">
@@ -127,7 +127,7 @@ export function RagLab({ challenge, initial, blind, onSubmit, busy }: LabProps) 
                         className={`rounded-xl px-2.5 py-2 text-sm font-medium ${hit ? "v2-pop-in" : ""}`}
                         style={{ background: hit ? "var(--c-green)" : "var(--surface-2)", color: hit ? "var(--on-color)" : "var(--ink)" }}
                       >
-                        <span className="font-extrabold">{p.section}. </span>
+                        <span className="font-semibold">{p.section}. </span>
                         {p.text}
                       </p>
                     );
@@ -146,7 +146,7 @@ export function RagLab({ challenge, initial, blind, onSubmit, busy }: LabProps) 
             {graded && <span className="v2-tag" style={{ ["--fill" as string]: "var(--c-yellow)" }}>Graded, incl. hidden</span>}
           </div>
           {!current ? (
-            <p className="v2-muted mt-3 text-[15px] font-semibold">Press “Ask the questions”. You&apos;ll see which chunks came back and where each answer came from.</p>
+            <p className="v2-muted mt-3 text-[15px] font-medium">Press “Ask the questions”. You&apos;ll see which chunks came back and where each answer came from.</p>
           ) : (
             <>
               <div className="mt-3 flex flex-col gap-2" role="group" aria-label="Questions">
@@ -168,7 +168,7 @@ export function RagLab({ challenge, initial, blind, onSubmit, busy }: LabProps) 
               <div key={`${runKey}-${qIdx}`} className="mt-5 flex flex-col gap-3">
                 <div className="v2-kicker">Retrieved ({current.contextWords} words)</div>
                 {current.retrieved.length === 0 ? (
-                  <p className="v2-muted text-sm font-semibold">Nothing matched.</p>
+                  <p className="v2-muted text-sm font-medium">Nothing matched.</p>
                 ) : (
                   <div className="flex flex-wrap gap-2">
                     {current.retrieved.map((r) => (
@@ -180,8 +180,8 @@ export function RagLab({ challenge, initial, blind, onSubmit, busy }: LabProps) 
                   </div>
                 )}
                 <div className="v2-pop-in rounded-2xl px-4 py-3" style={{ background: OUTCOME[current.outcome].fill, color: "var(--on-color)", border: "2px solid var(--line)" }}>
-                  <div className="text-xs font-extrabold opacity-80">{OUTCOME[current.outcome].label}</div>
-                  <div className="text-[16px] font-semibold">{current.answer}</div>
+                  <div className="text-xs font-semibold opacity-80">{OUTCOME[current.outcome].label}</div>
+                  <div className="text-[16px] font-medium">{current.answer}</div>
                 </div>
               </div>
             </>

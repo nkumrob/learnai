@@ -16,7 +16,7 @@ export default function VerifyPage() {
           <h1 className="v2-h1">
             Is it <span className="v2-highlight" style={{ ["--hl" as string]: "var(--c-green)" }}>real?</span>
           </h1>
-          <p className="v2-muted mt-5 max-w-md text-lg font-semibold">Every LearnAI certificate has its own public page. Paste the link or code to check it.</p>
+          <p className="v2-muted mt-5 max-w-md text-lg font-medium">Every LearnAI certificate has its own public page. Paste the link or code to check it.</p>
         </div>
         <div className="hidden justify-center lg:flex"><Buddy mood="think" color="var(--c-green)" size={140} /></div>
       </div>

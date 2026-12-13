@@ -89,26 +89,49 @@ export function StartBox() {
             </button>
           ))}
         </div>
-        {error && <p role="alert" className="mt-3 font-semibold" style={{ color: "var(--bad)" }}>{error}</p>}
+        {error && <p role="alert" className="mt-3 font-medium" style={{ color: "var(--bad)" }}>{error}</p>}
       </div>
 
       <div
         ref={cardRef}
         className="v2-card v2-card-lg v2-fill relative mt-8 flex min-h-[360px] flex-col lg:mt-0"
-        style={match ? { ["--fill" as string]: L.color } : { background: "var(--surface-2)", color: "var(--ink)" }}
+        style={match ? { ["--fill" as string]: L.color } : { background: "var(--surface-2)", color: "var(--ink)", borderColor: "var(--line)" }}
         aria-live="polite"
       >
-        <div className="absolute -top-10 right-6">
-          <Buddy mood={busy ? "think" : match ? "happy" : "idle"} color={match ? "var(--surface)" : "var(--c-yellow)"} size={80} />
+        <div className="flex items-center justify-between">
+          <span className="v2-kicker" style={{ color: match ? undefined : "var(--muted)" }}>
+            {busy ? "Matching your task…" : match ? "Your match" : "How it works"}
+          </span>
+          <Buddy mood={busy ? "think" : match ? "happy" : "idle"} size={56} />
         </div>
         {!match ? (
-          <div className="my-auto">
-            <p className="v2-h3">Pick a task or type your own. We&apos;ll turn it into a 5-minute challenge and show what you could get back.</p>
+          <div className="mt-auto">
+            <ol className="grid gap-px overflow-hidden rounded-[var(--r)]" style={{ background: "var(--line)" }}>
+              {[
+                ["Pick a task", "from your real week"],
+                ["Practise it", "in a 5-minute live lab"],
+                ["Keep the time", "it saves you, every week"],
+              ].map(([t, d], i) => (
+                <li key={t} className="flex items-center gap-4 p-4" style={{ background: "var(--surface)" }}>
+                  <span className="v2-key" aria-hidden>{i + 1}</span>
+                  <span>
+                    <span className="block font-semibold">{t}</span>
+                    <span className="v2-small v2-muted block">{d}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-5 flex items-end justify-between gap-4">
+              <div>
+                <div className="v2-small v2-muted">Example: answering the same emails</div>
+                <div className="v2-display mt-1 text-5xl">~2 h<span className="v2-muted text-xl"> /week back</span></div>
+              </div>
+            </div>
           </div>
         ) : (
-          <div className="v2-pop-in flex flex-1 flex-col" key={match.challenge.slug + task}>
-            <div className="v2-kicker">You could get back about</div>
-            <div className="v2-display mt-1 text-7xl md:text-8xl">
+          <div className="v2-pop-in mt-4 flex flex-1 flex-col" key={match.challenge.slug + task}>
+            <div className="v2-small opacity-75">You could get back about</div>
+            <div className="v2-display mt-1 text-6xl md:text-7xl">
               {formatMinutes(match.minutes)}
               <span className="text-3xl"> /week</span>
             </div>
@@ -118,7 +141,7 @@ export function StartBox() {
                 {LAB_INFO[match.challenge.lab].name} · {match.moveName} · {match.challenge.minutes} min
               </div>
               <div className="v2-h3 mt-1">{match.challenge.title}</div>
-              <p className="v2-muted mt-1 text-[15px] font-semibold">{match.challenge.brief}</p>
+              <p className="v2-muted mt-1 text-[15px] font-medium">{match.challenge.brief}</p>
             </div>
             <Link href={`/v2/labs/${match.challenge.slug}`} className="v2-btn v2-btn-ink v2-btn-block mt-5">
               Start the challenge →

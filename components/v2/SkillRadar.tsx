@@ -13,16 +13,16 @@ export function SkillRadar({ skills, size = 300 }: { skills: SkillLevel[]; size?
   return (
     <svg viewBox={`-40 0 ${size + 80} ${size}`} width="100%" style={{ maxWidth: size + 80 }} role="img" aria-label={skills.map((s) => `${s.name} level ${s.level} of 5`).join(", ")}>
       {[1, 0.8, 0.6, 0.4, 0.2].map((f) => (
-        <polygon key={f} points={ring(f)} fill={f === 1 ? "var(--surface-2)" : "none"} stroke="var(--muted)" strokeOpacity="0.35" strokeWidth="1.5" />
+        <polygon key={f} points={ring(f)} fill={f === 1 ? "var(--surface-2)" : "none"} stroke="var(--line-strong)" strokeWidth="1" />
       ))}
-      <polygon points={shape} fill="var(--c-blue)" fillOpacity="0.75" stroke="var(--ink)" strokeWidth="3" strokeLinejoin="round" />
+      <polygon points={shape} fill="var(--accent-ink)" fillOpacity="0.14" stroke="var(--accent-ink)" strokeWidth="1.75" strokeLinejoin="round" />
       {skills.map((s, i) => {
         const [x, y] = pt(i, Math.max(0.06, s.level / 5));
         const [lx, ly] = pt(i, 1.22);
         return (
           <g key={s.id}>
-            <circle cx={x} cy={y} r="7" fill={s.color} stroke="var(--ink)" strokeWidth="2.5" />
-            <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" fontSize="13" fontWeight="800" fill="var(--ink)">
+            {s.level > 0 && <circle cx={x} cy={y} r="3.5" fill="var(--accent-ink)" />}
+            <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" fontSize="12.5" fontWeight="500" fill="var(--ink)">
               {s.name}
             </text>
           </g>

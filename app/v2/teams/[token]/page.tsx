@@ -51,7 +51,7 @@ export default async function TeamPage({
       <section className="v2-wrap pt-6 pb-8 md:pt-10">
         <span className="v2-tag" style={{ ["--fill" as string]: "var(--c-orange)" }}>Team AI audit</span>
         <h1 className="v2-h2 mt-4">{team.name}</h1>
-        <p className="v2-muted mt-3 max-w-xl text-lg font-semibold">
+        <p className="v2-muted mt-3 max-w-xl text-lg font-medium">
           Name the tasks that eat your week. We match each one to the AI skill that helps.
         </p>
       </section>
@@ -85,7 +85,7 @@ function ManagerView({ tasks }: { tasks: { member: string; task: string; move: M
           <div className="v2-kicker">Time on tasks AI can help with</div>
           <div>
             <div className="v2-display text-6xl md:text-7xl">{formatMinutes(total)}</div>
-            <div className="text-lg font-extrabold">a week, across {members.length} {members.length === 1 ? "person" : "people"}</div>
+            <div className="text-lg font-semibold">a week, across {members.length} {members.length === 1 ? "person" : "people"}</div>
           </div>
           <p className="v2-small">Self-reported estimates from your team. Real savings depend on how much each task changes.</p>
         </div>
@@ -96,7 +96,7 @@ function ManagerView({ tasks }: { tasks: { member: string; task: string; move: M
             <span className="v2-small v2-muted">{tasks.length} {tasks.length === 1 ? "task" : "tasks"}</span>
           </div>
           {members.length === 0 ? (
-            <p className="v2-muted font-semibold">No tasks yet. Share the team link and this fills in as people answer.</p>
+            <p className="v2-muted font-medium">No tasks yet. Share the team link and this fills in as people answer.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] border-separate" style={{ borderSpacing: 6 }}>
@@ -104,21 +104,21 @@ function ManagerView({ tasks }: { tasks: { member: string; task: string; move: M
                   <tr>
                     <th scope="col" className="sr-only">Person</th>
                     {MOVES.map((m) => (
-                      <th key={m.id} scope="col" className="text-[11px] font-extrabold capitalize">{m.verb}</th>
+                      <th key={m.id} scope="col" className="text-[11px] font-semibold capitalize">{m.verb}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {members.map((member) => (
                     <tr key={member}>
-                      <th scope="row" className="max-w-[120px] truncate pr-2 text-left text-sm font-extrabold">{member}</th>
+                      <th scope="row" className="max-w-[120px] truncate pr-2 text-left text-sm font-semibold">{member}</th>
                       {MOVES.map((m) => {
                         const v = grid.get(`${member}|${m.id}`) ?? 0;
                         return (
                           <td
                             key={m.id}
                             title={v ? `${member}: ${formatMinutes(v)} on ${m.name}` : undefined}
-                            className="h-11 rounded-lg text-center text-[11px] font-extrabold"
+                            className="h-11 rounded-lg text-center text-[11px] font-semibold"
                             style={{
                               background: v ? `color-mix(in srgb, ${m.color} ${30 + Math.round((v / max) * 70)}%, var(--surface))` : "var(--surface-2)",
                               border: "1.5px solid var(--line)",
@@ -153,7 +153,7 @@ function ManagerView({ tasks }: { tasks: { member: string; task: string; move: M
                   <ul className="mt-3 space-y-1.5">
                     {labs.map((c) => (
                       <li key={c.slug}>
-                        <Link href={`/v2/labs/${c.slug}`} className="text-[15px] font-bold underline">{c.title} →</Link>
+                        <Link href={`/v2/labs/${c.slug}`} className="text-[15px] font-semibold underline">{c.title} →</Link>
                       </li>
                     ))}
                     {labs.length === 0 && <li className="v2-small v2-muted">Lab coming soon</li>}
@@ -163,7 +163,7 @@ function ManagerView({ tasks }: { tasks: { member: string; task: string; move: M
             })}
           </ul>
           <div className="v2-soft mt-6 flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between">
-            <p className="font-extrabold">Want us to train your team on these?</p>
+            <p className="font-semibold">Want us to train your team on these?</p>
             <Link href="/partners" className="v2-btn v2-btn-ink">Talk to LearnAI →</Link>
           </div>
         </div>

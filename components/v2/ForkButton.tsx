@@ -33,7 +33,7 @@ export function ForkButton({ slug, label = "Fork it into your lab →" }: { slug
       >
         {busy ? "Opening your lab…" : label}
       </button>
-      {err && <p role="alert" className="mt-2 text-sm font-bold" style={{ color: "var(--bad)" }}>{err}</p>}
+      {err && <p role="alert" className="mt-2 text-sm font-semibold" style={{ color: "var(--bad)" }}>{err}</p>}
     </div>
   );
 }

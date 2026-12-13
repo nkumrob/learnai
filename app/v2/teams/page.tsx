@@ -26,7 +26,7 @@ export default function TeamsPage() {
             <h1 className="v2-h1">
               Where does your team <span className="v2-highlight" style={{ ["--hl" as string]: "var(--c-orange)" }}>lose time?</span>
             </h1>
-            <p className="v2-muted mt-5 max-w-lg text-lg font-semibold">
+            <p className="v2-muted mt-5 max-w-lg text-lg font-medium">
               Everyone names what eats their week. You get a heat map of where AI helps, and the labs to train it.
             </p>
           </div>
@@ -49,7 +49,7 @@ export default function TeamsPage() {
                 )),
               )}
             </div>
-            <div className="mt-2 grid gap-1.5 text-center text-[10px] font-bold" style={{ gridTemplateColumns: `repeat(${MOVES.length}, minmax(0, 1fr))` }}>
+            <div className="mt-2 grid gap-1.5 text-center text-[10px] font-semibold" style={{ gridTemplateColumns: `repeat(${MOVES.length}, minmax(0, 1fr))` }}>
               {MOVES.map((m) => <span key={m.id} className="truncate">{m.verb}</span>)}
             </div>
           </div>
@@ -60,7 +60,7 @@ export default function TeamsPage() {
       </section>
       <section className="v2-wrap pb-16">
         <div className="v2-soft flex flex-col gap-4 p-6 md:flex-row md:items-center md:justify-between">
-          <p className="text-lg font-extrabold">Want us to run training with your team, school or organisation?</p>
+          <p className="text-lg font-semibold">Want us to run training with your team, school or organisation?</p>
           <Link href="/partners" className="v2-btn v2-btn-ink">Partner with LearnAI →</Link>
         </div>
       </section>

@@ -75,7 +75,7 @@ export default async function PublishedPage({ params }: { params: Promise<{ slug
               {move && <span className="v2-tag">{move.name}</span>}
             </div>
             <h1 className="v2-h2 mt-4">{item.title}</h1>
-            <p className="v2-muted mt-4 max-w-2xl text-lg font-semibold">{challenge?.brief ?? item.summary}</p>
+            <p className="v2-muted mt-4 max-w-2xl text-lg font-medium">{challenge?.brief ?? item.summary}</p>
             <p className="v2-small v2-muted mt-3">
               {item.author ? (
                 item.authorHandle ? (
@@ -105,7 +105,7 @@ export default async function PublishedPage({ params }: { params: Promise<{ slug
               </div>
               <Buddy mood="happy" color={lab?.color ?? "var(--c-yellow)"} size={64} />
             </div>
-            <p className="mt-5 text-[15px] font-semibold">
+            <p className="mt-5 text-[15px] font-medium">
               This passed LearnAI&apos;s checks{challenge ? ` in ${challenge.title}` : ""}. Fork it to run it on the same cases, change it, and make it yours.
             </p>
             <div className="mt-5"><ForkButton slug={item.slug} /></div>

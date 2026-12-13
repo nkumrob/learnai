@@ -82,7 +82,7 @@ export default async function PortfolioPage({ params }: { params: Promise<{ hand
                 return (
                   <li key={b.challenge} className="v2-soft flex items-center justify-between gap-3 p-3">
                     <div>
-                      <div className="font-bold">{c.title}</div>
+                      <div className="font-semibold">{c.title}</div>
                       <div className="v2-small v2-muted">{LAB_INFO[c.lab].name} · first {b.firstScore} → best {b.score}</div>
                     </div>
                     <Stars n={b.stars} size={18} />
@@ -91,7 +91,7 @@ export default async function PortfolioPage({ params }: { params: Promise<{ hand
               })}
             </ul>
           ) : (
-            <div className="mt-4 flex items-center gap-4"><Buddy mood="think" size={56} /><p className="v2-muted font-semibold">Work will show up here as challenges are passed.</p></div>
+            <div className="mt-4 flex items-center gap-4"><Buddy mood="think" size={56} /><p className="v2-muted font-medium">Work will show up here as challenges are passed.</p></div>
           )}
         </section>
       </div>

@@ -23,13 +23,13 @@ export function ProfileForm({ initialName, initialPublic, handle: initialHandle 
     <form onSubmit={save} className="grid gap-3">
       <label htmlFor="pname" className="v2-kicker">Name on your portfolio</label>
       <input id="pname" className="v2-input" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder="e.g. Ama Mensah" />
-      <label className="flex min-h-[44px] items-center gap-3 font-semibold">
+      <label className="flex min-h-[44px] items-center gap-3 font-medium">
         <input type="checkbox" checked={isPublic} onChange={(e) => setPublic(e.target.checked)} className="h-5 w-5 accent-[var(--ink)]" />
         Anyone with the link can see it
       </label>
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" className="v2-btn v2-btn-ink v2-btn-sm" disabled={name.trim().length < 2}>{handle ? "Update" : "Create my portfolio"}</button>
-        {handle && <Link href={`/v2/p/${handle}`} className="font-bold underline">learnai.to/v2/p/{handle}</Link>}
+        {handle && <Link href={`/v2/p/${handle}`} className="font-semibold underline">learnai.to/v2/p/{handle}</Link>}
         {msg && <span className="v2-small" role="status">{msg}</span>}
       </div>
     </form>

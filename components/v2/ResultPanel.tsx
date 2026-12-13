@@ -29,9 +29,10 @@ export function ResultPanel({
   const mood = outcome.stars === 3 ? "cheer" : passed ? "happy" : "oops";
 
   useEffect(() => {
-    if (!passed || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // A small burst only for a perfect run; everything else stays quiet.
+    if (outcome.stars !== 3 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     import("canvas-confetti").then(({ default: confetti }) =>
-      confetti({ particleCount: outcome.stars === 3 ? 140 : 70, spread: 75, origin: { y: 0.7 } }),
+      confetti({ particleCount: 36, spread: 55, startVelocity: 28, scalar: 0.8, origin: { y: 0.7 }, colors: ["#1f6b4f", "#d99a1e", "#4f46e5", "#9aa3b2"] }),
     );
   }, [passed, outcome.stars, attemptId]);
 
@@ -67,12 +68,12 @@ export function ResultPanel({
         )}
       </div>
 
-      {outcome.gate && <p className="v2-soft mt-4 px-4 py-3 text-sm font-semibold">{GATE_NOTE[outcome.gate] ?? ""}</p>}
+      {outcome.gate && <p className="v2-soft mt-4 px-4 py-3 text-sm font-medium">{GATE_NOTE[outcome.gate] ?? ""}</p>}
 
       {!blind && outcome.hint && !passed && (
         <div className="v2-card v2-card-sm v2-fill mt-5" style={{ ["--fill" as string]: "var(--c-yellow)" }}>
           <div className="v2-kicker">Coach</div>
-          <p className="mt-1 text-[17px] font-semibold">{outcome.hint}</p>
+          <p className="mt-1 text-[17px] font-medium">{outcome.hint}</p>
         </div>
       )}
 
@@ -103,7 +104,7 @@ export function ResultPanel({
 
       {passed && !isCandidate && <AfterPass challenge={challenge} attemptId={attemptId} />}
       {isCandidate && passed && (
-        <p className="v2-soft mt-5 px-4 py-3 font-semibold">Submitted. The person who sent this link can now see your work.</p>
+        <p className="v2-soft mt-5 px-4 py-3 font-medium">Submitted. The person who sent this link can now see your work.</p>
       )}
     </section>
   );
@@ -141,7 +142,7 @@ function AfterPass({ challenge, attemptId }: { challenge: Challenge; attemptId: 
       <div className="v2-card v2-card-sm v2-fill" style={{ ["--fill" as string]: "var(--c-green)" }}>
         <div className="v2-kicker">Will you use this every week?</div>
         <div className="mt-2 flex items-baseline gap-2">
-          <span className="v2-display text-4xl">{formatMinutes(minutes)}</span>
+          <span className="v2-display whitespace-nowrap text-4xl">{formatMinutes(minutes)}</span>
           <span className="v2-small">back per week (your estimate)</span>
         </div>
         <label className="sr-only" htmlFor="mins">Minutes saved per week</label>
@@ -162,7 +163,7 @@ function AfterPass({ challenge, attemptId }: { challenge: Challenge; attemptId: 
       <div className="v2-card v2-card-sm">
         <div className="v2-kicker">Share it so others can copy it</div>
         {published ? (
-          <p className="mt-2 font-semibold">
+          <p className="mt-2 font-medium">
             Live in the gallery. <Link className="underline" href={`/v2/gallery/${published}`}>See your page →</Link>
           </p>
         ) : (
@@ -170,7 +171,7 @@ function AfterPass({ challenge, attemptId }: { challenge: Challenge; attemptId: 
             <label className="sr-only" htmlFor="pubtitle">Title</label>
             <input id="pubtitle" className="v2-input mt-2" value={title} maxLength={90} onChange={(e) => setTitle(e.target.value)} />
             <button type="button" className="v2-btn v2-btn-primary v2-btn-sm mt-3" onClick={publish}>Publish to gallery</button>
-            {pubError && <p role="alert" className="mt-2 text-sm font-semibold" style={{ color: "var(--bad)" }}>{pubError}</p>}
+            {pubError && <p role="alert" className="mt-2 text-sm font-medium" style={{ color: "var(--bad)" }}>{pubError}</p>}
           </>
         )}
       </div>

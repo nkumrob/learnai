@@ -40,14 +40,14 @@ export function SubmissionView({ submission }: { submission: unknown }) {
 function Value({ v }: { v: unknown }) {
   if (v == null) return <span className="v2-muted v2-small">none</span>;
   if (typeof v === "string") return <p className="v2-mono whitespace-pre-wrap break-words text-[15px]">{v}</p>;
-  if (typeof v === "number" || typeof v === "boolean") return <span className="font-bold">{String(v)}</span>;
+  if (typeof v === "number" || typeof v === "boolean") return <span className="font-semibold">{String(v)}</span>;
   if (Array.isArray(v)) {
     return (
       <ol className="space-y-1.5">
         {v.map((item, i) => (
           <li key={i} className="flex gap-2 text-[15px]">
             <span className="v2-tag" style={{ ["--fill" as string]: "var(--c-yellow)" }}>{i + 1}</span>
-            <span className="min-w-0 break-words font-semibold">
+            <span className="min-w-0 break-words font-medium">
               {item && typeof item === "object"
                 ? Object.entries(item as Obj)
                     .filter(([, x]) => x != null && typeof x !== "object")

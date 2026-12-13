@@ -28,7 +28,7 @@ export default function HirePage() {
             <h1 className="v2-h1">
               Hire with a <span className="v2-highlight" style={{ ["--hl" as string]: "var(--c-green)" }}>challenge.</span>
             </h1>
-            <p className="v2-muted mt-5 max-w-lg text-lg font-semibold">
+            <p className="v2-muted mt-5 max-w-lg text-lg font-medium">
               Candidates do a real 5-minute AI task. You see their work and every check it passed. Free.
             </p>
           </div>
@@ -40,7 +40,7 @@ export default function HirePage() {
             ].map(([n, t, c]) => (
               <li key={n} className="v2-card v2-card-sm v2-fill flex flex-col gap-2" style={{ ["--fill" as string]: c }}>
                 <span className="v2-display text-4xl">{n}</span>
-                <span className="text-[15px] font-extrabold leading-tight">{t}</span>
+                <span className="text-[15px] font-semibold leading-tight">{t}</span>
               </li>
             ))}
           </ol>

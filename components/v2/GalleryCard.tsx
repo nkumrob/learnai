@@ -17,7 +17,7 @@ export function GalleryCard({ item }: { item: Published }) {
       <h2 className="v2-h3">
         <Link href={`/v2/gallery/${item.slug}`} className="after:absolute after:inset-0 hover:underline">{item.title}</Link>
       </h2>
-      <p className="v2-muted line-clamp-3 text-[15px] font-semibold">{item.summary}</p>
+      <p className="v2-muted line-clamp-3 text-[15px] font-medium">{item.summary}</p>
       <div className="mt-auto flex items-end justify-between gap-3 pt-2">
         <div className="flex gap-5">
           <Stat n={item.score} label="score" />

@@ -20,10 +20,10 @@ export function DesignSwitch({ initial }: { initial: "pop" | "clay" }) {
           type="button"
           aria-pressed={design === d}
           onClick={() => pick(d)}
-          className="rounded-full px-3 py-1.5 text-sm font-bold capitalize"
+          className="rounded-full px-3 py-1.5 text-sm font-medium"
           style={design === d ? { background: "var(--ink)", color: "var(--bg)" } : { color: "var(--ink)" }}
         >
-          {d}
+          {d === "pop" ? "Paper" : "Studio"}
         </button>
       ))}
     </div>

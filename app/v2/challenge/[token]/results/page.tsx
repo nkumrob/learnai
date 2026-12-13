@@ -32,7 +32,7 @@ export default async function ResultsPage({
         <div className="v2-card v2-card-lg flex flex-col items-start gap-4">
           <Buddy mood="oops" />
           <h1 className="v2-h2">We can&apos;t show these results.</h1>
-          <p className="v2-muted font-semibold">Results need the private link you got when you made the challenge.</p>
+          <p className="v2-muted font-medium">Results need the private link you got when you made the challenge.</p>
           <Link href="/v2/hire" className="v2-btn v2-btn-primary">Make a new challenge →</Link>
         </div>
       </main>
@@ -56,7 +56,7 @@ export default async function ResultsPage({
       <section className="v2-wrap pt-6 pb-8 md:pt-10">
         <span className="v2-tag" style={{ ["--fill" as string]: "var(--c-yellow)" }}>Private results</span>
         <h1 className="v2-h2 mt-4">{link.label}</h1>
-        <p className="v2-muted mt-2 text-lg font-semibold">{challenge?.title ?? link.challenge}</p>
+        <p className="v2-muted mt-2 text-lg font-medium">{challenge?.title ?? link.challenge}</p>
         <div className="mt-6 grid grid-cols-2 gap-3 sm:max-w-md">
           <div className="v2-card v2-card-sm v2-fill" style={{ ["--fill" as string]: "var(--c-blue)" }}>
             <div className="v2-display text-4xl">{best.length}</div>
@@ -74,9 +74,9 @@ export default async function ResultsPage({
           <div className="v2-card v2-card-lg flex flex-col gap-4">
             <Buddy mood="think" color="var(--c-blue)" />
             <h2 className="v2-h3">No one has finished yet.</h2>
-            <p className="v2-muted font-semibold">Share the candidate link. Results show up here as soon as someone submits.</p>
+            <p className="v2-muted font-medium">Share the candidate link. Results show up here as soon as someone submits.</p>
             <div className="flex flex-wrap items-center gap-3">
-              <code className="v2-mono break-all text-sm font-semibold">/v2/challenge/{token}</code>
+              <code className="v2-mono break-all text-sm font-medium">/v2/challenge/{token}</code>
               <CopyButton text={`/v2/challenge/${token}`} label="Copy path" />
             </div>
           </div>
@@ -91,7 +91,7 @@ export default async function ResultsPage({
                   <details>
                     <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-5 gap-y-3">
                       <span className="v2-display w-8 text-2xl">{i + 1}</span>
-                      <span className="min-w-0 flex-1 text-lg font-extrabold">{r.candidate}</span>
+                      <span className="min-w-0 flex-1 text-lg font-semibold">{r.candidate}</span>
                       <span className="v2-display text-3xl">{r.score}</span>
                       <Stars n={r.stars} />
                       <span className="v2-small v2-muted hidden sm:inline">

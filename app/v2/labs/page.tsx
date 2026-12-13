@@ -29,14 +29,14 @@ export default async function LabsPage({ searchParams }: { searchParams: Promise
       <section className="grid gap-6 py-8 md:grid-cols-[1.2fr_1fr] md:items-end md:py-12">
         <div>
           <h1 className="v2-h1">Labs</h1>
-          <p className="v2-muted mt-4 max-w-md text-lg font-semibold">
+          <p className="v2-muted mt-4 max-w-md text-lg font-medium">
             {CHALLENGES.length} challenges, 3 to 6 minutes each. Real cases, hidden tests, a coach when you&apos;re stuck.
           </p>
         </div>
         <Link href={`/v2/labs/${daily.slug}`} className="v2-card v2-card-lg v2-fill v2-press" style={{ ["--fill" as string]: "var(--c-yellow)" }}>
           <div className="v2-kicker">Today&apos;s challenge</div>
           <div className="v2-h3 mt-2">{daily.title}</div>
-          <p className="mt-1 font-semibold">{daily.brief}</p>
+          <p className="mt-1 font-medium">{daily.brief}</p>
           <div className="v2-small mt-3">{LAB_INFO[daily.lab].name} · {daily.minutes} min →</div>
         </Link>
       </section>
@@ -71,7 +71,7 @@ export default async function LabsPage({ searchParams }: { searchParams: Promise
                       {b ? <Stars n={b.stars} size={18} /> : <span className="v2-small v2-muted">L{c.level} · {c.minutes} min</span>}
                     </div>
                     <div className="v2-h3">{c.title}</div>
-                    <p className="v2-muted text-[15px] font-semibold">{c.brief}</p>
+                    <p className="v2-muted text-[15px] font-medium">{c.brief}</p>
                   </Link>
                 );
               })}

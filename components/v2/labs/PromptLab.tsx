@@ -38,7 +38,7 @@ export function PromptLab({ challenge, initial, blind, onSubmit, busy }: LabProp
       {/* Left: write */}
       <section className="v2-card v2-card-lg">
         <div className="v2-kicker">Your mission</div>
-        <p className="mt-1 text-[17px] font-semibold">{cfg.goal}</p>
+        <p className="mt-1 text-[17px] font-medium">{cfg.goal}</p>
 
         <div className="mt-5 flex items-center justify-between gap-3">
           <label htmlFor="prompt" className="v2-kicker">Your prompt</label>
@@ -70,12 +70,12 @@ export function PromptLab({ challenge, initial, blind, onSubmit, busy }: LabProp
             <span className="v2-kicker">Prompt strength</span>
             <span className="v2-display text-2xl">{rubricPct}%</span>
           </div>
-          <div className="v2-bar mt-2" style={{ ["--fill" as string]: rubricPct >= 80 ? "var(--c-green)" : rubricPct >= 60 ? "var(--c-yellow)" : "var(--c-orange)" }}>
+          <div className="v2-bar mt-2" style={{ ["--bar" as string]: rubricPct >= 80 ? "var(--good)" : rubricPct >= 60 ? "var(--star)" : "var(--bad)" }}>
             <span style={{ width: `${rubricPct}%` }} />
           </div>
           <ul className="mt-3 grid gap-1.5">
             {rubric.map((r) => (
-              <li key={r.label} className="flex items-center gap-2 text-[15px] font-semibold">
+              <li key={r.label} className="flex items-center gap-2 text-[15px] font-medium">
                 <span className="v2-dot" aria-hidden style={r.pass ? { background: "var(--c-green)", color: "var(--on-color)" } : undefined}>
                   {r.pass ? "✓" : ""}
                 </span>
@@ -88,7 +88,7 @@ export function PromptLab({ challenge, initial, blind, onSubmit, busy }: LabProp
         {!blind && fails > 0 && (
           <div className="v2-soft mt-5 px-4 py-3">
             <div className="v2-kicker">Hint {Math.min(fails, cfg.hints.length)} of {cfg.hints.length}</div>
-            <p className="mt-1 font-semibold">{cfg.hints[Math.min(fails, cfg.hints.length) - 1]}</p>
+            <p className="mt-1 font-medium">{cfg.hints[Math.min(fails, cfg.hints.length) - 1]}</p>
           </div>
         )}
       </section>
@@ -118,7 +118,7 @@ export function PromptLab({ challenge, initial, blind, onSubmit, busy }: LabProp
           <div className="v2-soft mt-5 grid min-h-[200px] place-items-center p-6 text-center">
             <div>
               <div className="v2-display text-3xl">Locked</div>
-              <p className="v2-muted mt-2 font-semibold">A case you can&apos;t see. Good prompts work on it too.</p>
+              <p className="v2-muted mt-2 font-medium">A case you can&apos;t see. Good prompts work on it too.</p>
             </div>
           </div>
         ) : (
@@ -138,7 +138,7 @@ export function PromptLab({ challenge, initial, blind, onSubmit, busy }: LabProp
             {outputs[current.id] || "(empty)"}
           </pre>
         ) : (
-          <div className="v2-soft v2-muted mt-2 p-4 text-[15px] font-semibold">
+          <div className="v2-soft v2-muted mt-2 p-4 text-[15px] font-medium">
             {result?.outcome.mode === "offline"
               ? "Practice mode: no live model connected, so there's no output to show. Your prompt was graded on how it's built."
               : current.hidden
@@ -189,7 +189,7 @@ function OwnMaterial({ prompt }: { prompt: string }) {
   return (
     <details className="v2-soft mt-6 p-4">
       <summary className="v2-kicker cursor-pointer">Try it on your own material</summary>
-      <p className="v2-muted mt-2 text-sm font-semibold">Paste something from your week. Remove names, emails and account numbers first. It isn&apos;t saved.</p>
+      <p className="v2-muted mt-2 text-sm font-medium">Paste something from your week. Remove names, emails and account numbers first. It isn&apos;t saved.</p>
       <label htmlFor="own" className="sr-only">Your text</label>
       <textarea id="own" className="v2-textarea mt-3" rows={5} value={text} onChange={(e) => setText(e.target.value)} />
       <button type="button" className="v2-btn v2-btn-sm mt-3" onClick={go} disabled={busy || !text.trim() || !prompt.trim()}>
@@ -198,7 +198,7 @@ function OwnMaterial({ prompt }: { prompt: string }) {
       {out && (
         <pre className="v2-pop-in v2-mono mt-3 max-h-72 overflow-auto whitespace-pre-wrap rounded-[var(--r)] p-4 text-[14px]" style={{ background: "var(--ink)", color: "var(--bg)" }}>{out}</pre>
       )}
-      {note && <p className="mt-3 text-sm font-semibold">{note}</p>}
+      {note && <p className="mt-3 text-sm font-medium">{note}</p>}
     </details>
   );
 }

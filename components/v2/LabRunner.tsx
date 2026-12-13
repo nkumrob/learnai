@@ -57,7 +57,7 @@ export function LabRunner({
       {challenge.lab === "agent" && <AgentLab {...props} />}
       {challenge.lab === "rag" && <RagLab {...props} />}
       {error && (
-        <p role="alert" className="v2-card-sm v2-card" style={{ background: "#ffb3a3", color: "#14121f" }}>
+        <p role="alert" className="v2-card-sm v2-card" style={{ background: "var(--bad-bg)", color: "var(--ink)", borderColor: "var(--bad)" }}>
           {error}
         </p>
       )}

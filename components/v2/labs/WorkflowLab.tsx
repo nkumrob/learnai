@@ -138,15 +138,15 @@ export function WorkflowLab({ challenge, initial, blind, onSubmit, busy }: LabPr
       <div className="flex min-w-0 flex-col gap-4">
         <div className="v2-soft p-4">
           <div className="v2-kicker">The job</div>
-          <p className="mt-1 text-[15px] font-semibold leading-snug">{config.goal}</p>
+          <p className="mt-1 text-[15px] font-medium leading-snug">{config.goal}</p>
         </div>
 
         <ol className="flex flex-col gap-3" aria-label="Your workflow">
           <li className="v2-card v2-card-sm v2-fill flex items-center gap-3" style={{ ["--fill" as string]: APP_COLOR[config.trigger.app] }}>
             <span className="v2-tag v2-tag-plain">Trigger</span>
             <div className="min-w-0">
-              <div className="font-extrabold">{config.trigger.label}</div>
-              <div className="v2-muted text-sm font-semibold">Gives you: {(config.trigger.outputs ?? []).join(", ")}</div>
+              <div className="font-semibold">{config.trigger.label}</div>
+              <div className="v2-muted text-sm font-medium">Gives you: {(config.trigger.outputs ?? []).join(", ")}</div>
             </div>
           </li>
 
@@ -162,12 +162,12 @@ export function WorkflowLab({ challenge, initial, blind, onSubmit, busy }: LabPr
                 style={broken ? { outline: "3px solid var(--bad)", outlineOffset: 2 } : undefined}
               >
                 <div className="flex items-start gap-3">
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-black" style={{ background: APP_COLOR[def.app], color: "var(--on-color)", border: "2px solid var(--line)" }}>
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-semibold" style={{ background: APP_COLOR[def.app], color: "var(--on-color)", border: "2px solid var(--line)" }}>
                     {i + 1}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="font-extrabold">{def.label}</div>
-                    <div className="v2-muted text-sm font-semibold">{def.desc}</div>
+                    <div className="font-semibold">{def.label}</div>
+                    <div className="v2-muted text-sm font-medium">{def.desc}</div>
                   </div>
                   <div className="flex shrink-0 gap-1">
                     <IconBtn label={`Move ${def.label} up`} onClick={() => move(i, -1)} d="M12 19V5M5 12l7-7 7 7" />
@@ -273,7 +273,7 @@ export function WorkflowLab({ challenge, initial, blind, onSubmit, busy }: LabPr
             {graded && <span className="v2-tag" style={{ ["--fill" as string]: "var(--c-yellow)" }}>Graded, incl. hidden</span>}
           </div>
           {!current ? (
-            <p className="v2-muted mt-3 text-[15px] font-semibold">Build your steps, then press Run. Each sample event goes through your workflow here.</p>
+            <p className="v2-muted mt-3 text-[15px] font-medium">Build your steps, then press Run. Each sample event goes through your workflow here.</p>
           ) : (
             <>
               <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Events">
@@ -299,14 +299,14 @@ export function WorkflowLab({ challenge, initial, blind, onSubmit, busy }: LabPr
         <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
           <MockApp title="Sheet" color="var(--c-green)" empty="No rows yet">
             {sheetRows.map((f, i) => (
-              <div key={i} className="v2-pop-in rounded-xl px-2.5 py-2 text-sm font-semibold" style={{ background: "var(--surface-2)" }}>
+              <div key={i} className="v2-pop-in rounded-xl px-2.5 py-2 text-sm font-medium" style={{ background: "var(--surface-2)" }}>
                 {Object.values(f.values).filter(Boolean).join(" · ") || "(empty row)"}
               </div>
             ))}
           </MockApp>
           <MockApp title="Slack" color="var(--c-pink)" empty="No messages yet">
             {slackMsgs.map((f, i) => (
-              <div key={i} className="v2-pop-in rounded-xl px-2.5 py-2 text-sm font-semibold" style={{ background: "var(--surface-2)" }}>
+              <div key={i} className="v2-pop-in rounded-xl px-2.5 py-2 text-sm font-medium" style={{ background: "var(--surface-2)" }}>
                 <span className="v2-muted">{f.label.replace("Post to ", "")}</span>
                 <br />
                 {f.values.message}
@@ -315,7 +315,7 @@ export function WorkflowLab({ challenge, initial, blind, onSubmit, busy }: LabPr
           </MockApp>
           <MockApp title="Email" color="var(--c-orange)" empty="Nothing sent">
             {emails.map((f, i) => (
-              <div key={i} className="v2-pop-in rounded-xl px-2.5 py-2 text-sm font-semibold" style={{ background: "var(--surface-2)" }}>
+              <div key={i} className="v2-pop-in rounded-xl px-2.5 py-2 text-sm font-medium" style={{ background: "var(--surface-2)" }}>
                 <span className="v2-muted">To {f.values.to}</span>
                 {f.values.body && (
                   <>
@@ -339,9 +339,9 @@ function MockApp({ title, color, empty, children }: { title: string; color: stri
     <section className="v2-card v2-card-sm min-w-0" aria-label={`Mock ${title}`}>
       <div className="mb-2 flex items-center gap-2">
         <span className="inline-block h-3 w-3 rounded-full" style={{ background: color, border: "1.5px solid var(--line)" }} aria-hidden />
-        <span className="font-extrabold">{title}</span>
+        <span className="font-semibold">{title}</span>
       </div>
-      <div className="flex flex-col gap-2 break-words">{has ? children : <span className="v2-muted text-sm font-semibold">{empty}</span>}</div>
+      <div className="flex flex-col gap-2 break-words">{has ? children : <span className="v2-muted text-sm font-medium">{empty}</span>}</div>
     </section>
   );
 }

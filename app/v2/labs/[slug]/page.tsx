@@ -56,7 +56,7 @@ export default async function LabPage({
             <Link href="/v2/labs" className="underline">Labs</Link> / {info.name}
           </nav>
           <h1 className="v2-h2 mt-3">{c.title}</h1>
-          <p className="mt-3 max-w-2xl text-lg font-semibold">{c.brief}</p>
+          <p className="mt-3 max-w-2xl text-lg font-medium">{c.brief}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <span className="v2-tag v2-tag-plain">{move.name}</span>
             <span className="v2-tag v2-tag-plain">Level {c.level}</span>
@@ -69,7 +69,7 @@ export default async function LabPage({
       <div className="v2-wrap py-8">
         <LabRunner challenge={c} initial={initial} blind={blind} />
         {c.lesson && (
-          <p className="v2-muted mt-8 font-semibold">
+          <p className="v2-muted mt-8 font-medium">
             Want the theory first?{" "}
             <Link className="underline" href={`/track/${c.lesson.track}/${c.lesson.module}`}>Read the lesson this practises →</Link>
           </p>

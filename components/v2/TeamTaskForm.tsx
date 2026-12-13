@@ -61,14 +61,14 @@ export function TeamTaskForm({ token, suggestions }: { token: string; suggestion
         <button type="submit" className="v2-btn v2-btn-primary v2-btn-block" disabled={busy || !member.trim() || task.trim().length < 3}>
           {busy ? "Adding…" : "Add this task"}
         </button>
-        {err && <p role="alert" className="text-sm font-bold" style={{ color: "var(--bad)" }}>{err}</p>}
+        {err && <p role="alert" className="text-sm font-semibold" style={{ color: "var(--bad)" }}>{err}</p>}
         <p className="v2-small v2-muted">Add as many as you like. Don&apos;t include private or customer details.</p>
       </form>
 
       <div aria-live="polite" className="space-y-3">
         {added.length === 0 ? (
           <div className="v2-soft p-5">
-            <p className="text-lg font-extrabold">Each task gets matched to the AI skill that helps most.</p>
+            <p className="text-lg font-semibold">Each task gets matched to the AI skill that helps most.</p>
           </div>
         ) : (
           added.map((a, i) => {
@@ -77,9 +77,9 @@ export function TeamTaskForm({ token, suggestions }: { token: string; suggestion
             return (
               <div key={i} className="v2-card v2-card-sm v2-fill v2-pop-in" style={{ ["--fill" as string]: m.color }}>
                 <div className="v2-small">{a.task}</div>
-                <div className="mt-1 text-lg font-extrabold">{m.name}</div>
+                <div className="mt-1 text-lg font-semibold">{m.name}</div>
                 {s && (
-                  <Link href={`/v2/labs/${s.slug}`} className="mt-2 inline-block text-sm font-bold underline">
+                  <Link href={`/v2/labs/${s.slug}`} className="mt-2 inline-block text-sm font-semibold underline">
                     Practise: {s.title} →
                   </Link>
                 )}

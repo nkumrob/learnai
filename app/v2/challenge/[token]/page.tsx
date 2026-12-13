@@ -24,7 +24,7 @@ export default async function CandidatePage({ params }: { params: Promise<{ toke
         <div className="v2-card v2-card-lg flex flex-col items-start gap-4">
           <Buddy mood="oops" />
           <h1 className="v2-h2">This challenge link doesn&apos;t work.</h1>
-          <p className="v2-muted font-semibold">Check the link with whoever sent it. You can still practise for free.</p>
+          <p className="v2-muted font-medium">Check the link with whoever sent it. You can still practise for free.</p>
           <Link href="/v2/labs" className="v2-btn v2-btn-primary">Practise in the labs →</Link>
         </div>
       </main>
@@ -39,7 +39,7 @@ export default async function CandidatePage({ params }: { params: Promise<{ toke
           <div>
             <span className="v2-tag" style={{ ["--fill" as string]: lab.color }}>Challenge for: {link.label}</span>
             <h1 className="v2-h2 mt-4">{challenge.title}</h1>
-            <p className="v2-muted mt-3 max-w-xl text-lg font-semibold">{challenge.brief}</p>
+            <p className="v2-muted mt-3 max-w-xl text-lg font-medium">{challenge.brief}</p>
           </div>
           <div className="grid grid-cols-3 gap-3">
             <Fact big={`${challenge.minutes}`} small="minutes" fill="var(--c-yellow)" />

@@ -10,7 +10,7 @@ export function MiniTasting({ item }: { item: TastingItem }) {
   const right = picked === item.answer;
   return (
     <div>
-      <p className="v2-muted text-[17px] font-semibold">{item.context}</p>
+      <p className="v2-muted text-[17px] font-medium">{item.context}</p>
       <div className="mt-5 grid gap-3 md:grid-cols-2">
         {item.options.map((o, n) => (
           <button
@@ -30,7 +30,7 @@ export function MiniTasting({ item }: { item: TastingItem }) {
       <div className="mt-5 min-h-[56px]" aria-live="polite">
         {picked !== null && (
           <div className="v2-pop-in flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <p className="text-lg font-bold">
+            <p className="text-lg font-semibold">
               <span className="v2-accent-text">{right ? "Nice eye. " : "Careful. "}</span>
               {item.why}
             </p>

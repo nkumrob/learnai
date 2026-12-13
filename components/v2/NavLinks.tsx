@@ -40,8 +40,8 @@ export function TabLinks() {
             <Link
               href={l.href}
               aria-current={active ? "page" : undefined}
-              className="flex min-h-[48px] min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-full px-2 text-[11px] font-bold"
-              style={active ? { background: "var(--accent)", color: "var(--on-color)" } : undefined}
+              className="flex min-h-[48px] min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-full px-2 text-[11px] font-medium"
+              style={active ? { background: "var(--surface-2)", color: "var(--ink)" } : { color: "var(--muted)" }}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d={l.icon} />

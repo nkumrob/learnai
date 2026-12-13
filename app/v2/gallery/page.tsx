@@ -29,7 +29,7 @@ export default async function GalleryPage({ searchParams }: { searchParams: Prom
             <h1 className="v2-h1">
               Steal this <span className="v2-highlight" style={{ ["--hl" as string]: "var(--c-pink)" }}>workflow.</span>
             </h1>
-            <p className="v2-muted mt-4 max-w-md text-lg font-semibold">Prompts and workflows that passed real checks. Fork one, make it yours.</p>
+            <p className="v2-muted mt-4 max-w-md text-lg font-medium">Prompts and workflows that passed real checks. Fork one, make it yours.</p>
           </div>
           <div className="hidden md:block"><Buddy mood="happy" color="var(--c-pink)" size={96} /></div>
         </div>
@@ -73,7 +73,7 @@ function EmptyGallery({ lensName }: { lensName: string | null }) {
       <Buddy mood="think" color="var(--surface)" size={92} />
       <div className="flex-1">
         <h2 className="v2-h2">{lensName ? `Nothing for ${lensName} yet.` : "The gallery is waiting for you."}</h2>
-        <p className="mt-3 max-w-lg text-lg font-semibold">Pass any lab, then hit Publish. Your workflow shows up here for others to fork.</p>
+        <p className="mt-3 max-w-lg text-lg font-medium">Pass any lab, then hit Publish. Your workflow shows up here for others to fork.</p>
       </div>
       <Link href="/v2/labs" className="v2-btn v2-btn-ink">Pick a lab →</Link>
     </div>

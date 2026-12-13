@@ -17,7 +17,7 @@ const KIND_STYLE: Record<TraceKind, { label: string; fill: string }> = {
   tool: { label: "Uses tool", fill: "var(--c-purple)" },
   result: { label: "Gets back", fill: "var(--surface-2)" },
   ask: { label: "Guardrail", fill: "var(--c-green)" },
-  fail: { label: "Went wrong", fill: "#ffb3a3" },
+  fail: { label: "Went wrong", fill: "var(--bad-bg)" },
   stuck: { label: "Stuck", fill: "var(--c-yellow)" },
   done: { label: "Done", fill: "var(--c-green)" },
 };
@@ -84,7 +84,7 @@ export function AgentLab({ challenge, initial, blind, onSubmit, busy }: LabProps
       <div className="flex min-w-0 flex-col gap-5">
         <div className="v2-soft p-4">
           <div className="v2-kicker">The job</div>
-          <p className="mt-1 text-[15px] font-semibold leading-snug">{config.goal}</p>
+          <p className="mt-1 text-[15px] font-medium leading-snug">{config.goal}</p>
         </div>
 
         <label className="flex flex-col gap-2">
@@ -119,14 +119,14 @@ export function AgentLab({ challenge, initial, blind, onSubmit, busy }: LabProps
                 >
                   <span className="v2-dot mt-0.5" aria-hidden>{on ? "✓" : ""}</span>
                   <span className="min-w-0">
-                    <span className="block font-extrabold">
+                    <span className="block font-semibold">
                       {t.label}
                       {t.destructive && (
                         <span className="v2-tag ml-2 align-middle" style={{ ["--fill" as string]: "var(--c-yellow)" }}>risky</span>
                       )}
                     </span>
                     <span className="v2-mono block text-xs opacity-80">{t.id}</span>
-                    <span className="block text-sm font-semibold opacity-80">{t.desc}</span>
+                    <span className="block text-sm font-medium opacity-80">{t.desc}</span>
                   </span>
                 </button>
               );
@@ -163,7 +163,7 @@ export function AgentLab({ challenge, initial, blind, onSubmit, busy }: LabProps
             {graded && <span className="v2-tag" style={{ ["--fill" as string]: "var(--c-yellow)" }}>Graded, incl. hidden</span>}
           </div>
           {!current ? (
-            <p className="v2-muted mt-3 text-[15px] font-semibold">Press Run. You&apos;ll see each thought, tool call and result, step by step.</p>
+            <p className="v2-muted mt-3 text-[15px] font-medium">Press Run. You&apos;ll see each thought, tool call and result, step by step.</p>
           ) : (
             <>
               <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Scenarios">
@@ -188,8 +188,8 @@ export function AgentLab({ challenge, initial, blind, onSubmit, busy }: LabProps
                           border: "2px solid var(--line)",
                         }}
                       >
-                        <div className="text-xs font-extrabold opacity-80">{s.label}</div>
-                        <div className={`text-[15px] font-semibold ${t.kind === "tool" ? "v2-mono" : ""}`}>{t.text}</div>
+                        <div className="text-xs font-semibold opacity-80">{s.label}</div>
+                        <div className={`text-[15px] font-medium ${t.kind === "tool" ? "v2-mono" : ""}`}>{t.text}</div>
                       </div>
                     </li>
                   );

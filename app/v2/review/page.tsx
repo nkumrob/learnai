@@ -14,7 +14,7 @@ export default async function ReviewPage() {
   return (
     <main className="v2-wrap py-10">
       <h1 className="v2-h2">Quick review</h1>
-      <p className="v2-muted mt-3 mb-8 font-semibold">The ones that tripped you up, back for another go.</p>
+      <p className="v2-muted mt-3 mb-8 font-medium">The ones that tripped you up, back for another go.</p>
       <ReviewDeck items={items} />
     </main>
   );

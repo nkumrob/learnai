@@ -8,13 +8,13 @@ export function V2Footer() {
           <p className="v2-display text-3xl md:text-4xl">
             Stop watching. <span className="v2-accent-text">Start using.</span>
           </p>
-          <p className="v2-muted mt-3 max-w-sm text-sm font-semibold">Free for everyone. Practise on your own work, get coached, prove it.</p>
+          <p className="v2-muted mt-3 max-w-sm text-sm font-medium">Free for everyone. Practise on your own work, get coached, prove it.</p>
         </div>
         <FooterCol title="Practise" links={[["Bring a task", "/v2"], ["All labs", "/v2/labs"], ["My progress", "/v2/skills"], ["Gallery", "/v2/gallery"]]} />
         <FooterCol title="For teams" links={[["Team AI audit", "/v2/teams"], ["Hire with a challenge", "/v2/hire"], ["Partner with us", "/partners"]]} />
         <FooterCol title="The course" links={[["5 levels, 50 lessons", "/"], ["Find your level", "/placement"], ["Verify a certificate", "/v2/verify"]]} />
       </div>
-      <div className="v2-wrap flex flex-col justify-between gap-2 border-t py-5 text-sm font-semibold sm:flex-row" style={{ borderColor: "color-mix(in srgb, currentColor 18%, transparent)" }}>
+      <div className="v2-wrap flex flex-col justify-between gap-2 border-t py-5 text-sm font-medium sm:flex-row" style={{ borderColor: "color-mix(in srgb, currentColor 18%, transparent)" }}>
         <span className="v2-muted">© {new Date().getFullYear()} LearnAI. Free and open to everyone.</span>
         <span className="v2-muted">
           Built with passion by{" "}
@@ -31,7 +31,7 @@ function FooterCol({ title, links }: { title: string; links: [string, string][] 
   return (
     <div>
       <div className="v2-kicker v2-accent-text mb-3">{title}</div>
-      <ul className="space-y-2 text-sm font-semibold">
+      <ul className="space-y-2 text-sm font-medium">
         {links.map(([label, href]) => (
           <li key={href}>
             <Link href={href} className="hover:underline">{label}</Link>

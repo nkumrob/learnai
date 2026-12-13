@@ -48,7 +48,7 @@ export function TastingLab({ challenge, blind, onSubmit, busy }: LabProps) {
               className="h-3 w-7 rounded-full"
               style={{
                 border: "2px solid var(--line)",
-                background: answers[k] === undefined ? "var(--surface-2)" : answers[k] === it.answer ? "var(--c-green)" : "#ffb3a3",
+                background: answers[k] === undefined ? "var(--surface-2)" : answers[k] === it.answer ? "var(--good)" : "var(--bad)",
               }}
             />
           ))}
@@ -60,7 +60,7 @@ export function TastingLab({ challenge, blind, onSubmit, busy }: LabProps) {
           <Buddy mood={!revealed ? "think" : picked === item.answer ? "happy" : "oops"} size={64} color="var(--c-purple)" />
         </div>
         <div className="flex-1">
-          <p className="text-[17px] font-semibold">{item.context}</p>
+          <p className="text-[17px] font-medium">{item.context}</p>
           <h2 className="v2-h3 mt-2">{item.mode === "pick" ? "Which would you send?" : "Tap the sentence you can't trust."}</h2>
         </div>
       </div>
@@ -85,7 +85,7 @@ export function TastingLab({ challenge, blind, onSubmit, busy }: LabProps) {
 
       {revealed && (
         <div className="v2-pop-in mt-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <p className="text-[17px] font-semibold">
+          <p className="text-[17px] font-medium">
             <span style={{ color: picked === item.answer ? "var(--good)" : "var(--bad)" }}>
               {picked === item.answer ? "Nice eye. " : "Not quite. "}
             </span>
