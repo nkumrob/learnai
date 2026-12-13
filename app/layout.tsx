@@ -178,6 +178,12 @@ function SiteHeader() {
         </Link>
         <div className="flex items-center gap-2 sm:gap-3">
           <Link
+            href="/v2"
+            className="hidden text-sm font-semibold text-accent transition-colors hover:text-accent-hover sm:inline-block"
+          >
+            Try Labs
+          </Link>
+          <Link
             href="/partners"
             className="hidden text-sm font-medium text-ink-2 transition-colors hover:text-accent md:inline-block"
           >

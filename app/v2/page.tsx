@@ -1,0 +1,216 @@
+import Link from "next/link";
+import { StartBox } from "@/components/v2/StartBox";
+import { MiniTasting } from "@/components/v2/MiniTasting";
+import { Buddy } from "@/components/v2/Buddy";
+import { JsonLd } from "@/components/JsonLd";
+import { CHALLENGES, LAB_INFO } from "@/lib/v2/challenges";
+import { TASTING_ITEMS } from "@/lib/v2/content/tasting";
+import { TRACK_DEFS } from "@/lib/server/content/tracks-definition";
+import { listPublished } from "@/lib/server/v2/db";
+import { absoluteUrl, SITE_NAME } from "@/lib/core/site";
+
+export const dynamic = "force-dynamic";
+
+const LEVEL_COLORS = ["var(--c-green)", "var(--c-blue)", "var(--c-yellow)", "var(--c-orange)", "var(--c-purple)"];
+
+export default async function V2Home() {
+  let gallery: Awaited<ReturnType<typeof listPublished>> = [];
+  try {
+    gallery = await listPublished({ limit: 6 });
+  } catch {
+    gallery = [];
+  }
+  const labs = Object.entries(LAB_INFO) as [keyof typeof LAB_INFO, (typeof LAB_INFO)[keyof typeof LAB_INFO]][];
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: `${SITE_NAME} Labs challenges`,
+    itemListElement: CHALLENGES.map((c, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      item: { "@type": "LearningResource", name: c.title, description: c.brief, url: absoluteUrl(`/v2/labs/${c.slug}`), isAccessibleForFree: true, timeRequired: `PT${c.minutes}M` },
+    })),
+  };
+
+  return (
+    <main>
+      <JsonLd data={jsonLd} />
+
+      {/* HERO: bring your own task */}
+      <section className="v2-wrap pt-6 pb-14 md:pt-10 md:pb-20">
+        <div className="flex flex-wrap gap-2">
+          <span className="v2-sticker" style={{ ["--fill" as string]: "var(--c-green)", ["--rot" as string]: "-3deg" }}>Free</span>
+          <span className="v2-sticker" style={{ ["--fill" as string]: "var(--c-pink)", ["--rot" as string]: "2deg" }}>No signup to start</span>
+          <span className="v2-sticker hidden sm:inline-block" style={{ ["--fill" as string]: "var(--c-yellow)", ["--rot" as string]: "-1deg" }}>Real AI, real tasks</span>
+        </div>
+        <h1 className="v2-h1 mt-6">
+          What&apos;s eating
+          <br />
+          your <span className="v2-highlight" style={{ ["--hl" as string]: "var(--c-orange)" }}>week?</span>
+        </h1>
+        <div className="mt-8 md:mt-10">
+          <StartBox />
+        </div>
+      </section>
+
+      {/* AI TASTING */}
+      <section className="v2-band v2-rounded-top">
+        <div className="v2-wrap v2-section">
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <h2 className="v2-h2">
+              AI tasting.
+              <br />
+              <span className="v2-accent-text">Which would you send?</span>
+            </h2>
+            <p className="v2-muted max-w-sm font-semibold">Tips go stale every model update. Spotting a wrong answer never does.</p>
+          </div>
+          <div className="mt-8">
+            <MiniTasting item={TASTING_ITEMS[0]} />
+          </div>
+        </div>
+      </section>
+
+      {/* LABS */}
+      <section className="v2-wrap v2-section">
+        <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
+          <h2 className="v2-h2">Five labs. Try, fail, fix.</h2>
+          <Link href="/v2/labs" className="v2-btn v2-btn-sm">All {CHALLENGES.length} challenges →</Link>
+        </div>
+        <div className="v2-rail mt-8 md:grid md:grid-cols-5 md:overflow-visible">
+          {labs.map(([kind, info], i) => {
+            const count = CHALLENGES.filter((c) => c.lab === kind).length;
+            return (
+              <Link
+                key={kind}
+                href={`/v2/labs#${kind}`}
+                className="v2-card v2-fill v2-press flex w-[72vw] max-w-[260px] flex-col justify-between md:w-auto md:max-w-none"
+                style={{ ["--fill" as string]: info.color, minHeight: 200 + i * 28 }}
+              >
+                <span className="v2-tag v2-tag-plain">{count} challenges</span>
+                <span>
+                  <span className="v2-h3 block">{info.name}</span>
+                  <span className="mt-1 block text-[15px] font-semibold">{info.blurb}</span>
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+        <ol className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {["Try it in a live sandbox", "Auto-check, with hidden tests", "Coach hint, never the answer", "Retry and earn up to 3 stars", "Saved to your portfolio"].map((s, i) => (
+            <li key={s} className="v2-soft flex items-center gap-3 p-4 font-bold">
+              <span className="v2-key" aria-hidden>{i + 1}</span>
+              {s}
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* PROOF */}
+      <section style={{ background: "var(--c-yellow)", color: "var(--on-color)" }}>
+        <div className="v2-wrap v2-section grid gap-6 lg:grid-cols-[1fr_1.1fr]">
+          <div>
+            <h2 className="v2-h2">See yourself get better.</h2>
+            <p className="mt-4 max-w-md text-lg font-semibold">
+              Your first try is saved. Later you redo it blind and see both side by side. Every workflow you keep using adds to your hours back.
+            </p>
+            <Link href="/v2/skills" className="v2-btn v2-btn-ink mt-6">See my progress →</Link>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="v2-card">
+              <div className="v2-kicker v2-muted">Ghost replay · example</div>
+              <div className="mt-3 flex items-end gap-3">
+                <div className="v2-soft flex-1 p-3">
+                  <div className="v2-small v2-muted">Day 1</div>
+                  <div className="v2-display text-5xl">41</div>
+                </div>
+                <div className="v2-card-sm v2-fill flex-1 rounded-[var(--r)] p-3" style={{ ["--fill" as string]: "var(--c-green)", border: "var(--bw) solid var(--line)" }}>
+                  <div className="v2-small">Today</div>
+                  <div className="v2-display text-5xl">88</div>
+                </div>
+              </div>
+            </div>
+            <div className="v2-card">
+              <div className="v2-kicker v2-muted">Hours back · example</div>
+              <div className="v2-display mt-2 text-5xl">4.5 h<span className="text-2xl">/week</span></div>
+              <ul className="mt-3 space-y-1.5 text-[15px] font-semibold">
+                <li className="flex justify-between"><span>Email replies</span><span>2 h</span></li>
+                <li className="flex justify-between"><span>Meeting actions</span><span>1.5 h</span></li>
+                <li className="flex justify-between"><span>Order data</span><span>1 h</span></li>
+              </ul>
+            </div>
+            <div className="v2-card sm:col-span-2 flex items-center gap-4">
+              <Buddy mood="cheer" size={64} color="var(--c-pink)" />
+              <div>
+                <div className="v2-h3">A portfolio, not just a certificate</div>
+                <p className="v2-muted mt-1 font-semibold">Your best work, skill map and hours on one public page. Add it to LinkedIn.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* GALLERY + TEAMS */}
+      <section className="v2-wrap v2-section">
+        <h2 className="v2-h2">Steal a workflow. Share yours.</h2>
+        {gallery.length > 0 ? (
+          <div className="v2-rail mt-8 md:grid md:grid-cols-3 md:overflow-visible">
+            {gallery.map((g) => (
+              <Link key={g.slug} href={`/v2/gallery/${g.slug}`} className="v2-card v2-press w-[78vw] max-w-[340px] md:w-auto md:max-w-none">
+                <div className="v2-kicker v2-muted">{g.forks} forks · score {g.score}</div>
+                <div className="v2-h3 mt-2">{g.title}</div>
+                <p className="v2-muted mt-2 line-clamp-2 text-[15px] font-semibold">{g.summary}</p>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <p className="v2-muted mt-4 max-w-lg text-lg font-semibold">
+            The gallery fills up as people pass a lab and publish what they built. Be the first.
+          </p>
+        )}
+        <div className="mt-10 grid gap-5 md:grid-cols-2">
+          <Link href="/v2/teams" className="v2-card v2-card-lg v2-fill v2-press" style={{ ["--fill" as string]: "var(--c-blue)" }}>
+            <div className="v2-kicker">For managers</div>
+            <div className="v2-h3 mt-2">Team AI audit</div>
+            <p className="mt-2 font-semibold">Everyone names what eats their week. You get a heat map of where AI helps and who needs which lab.</p>
+          </Link>
+          <Link href="/v2/hire" className="v2-card v2-card-lg v2-fill v2-press" style={{ ["--fill" as string]: "var(--c-pink)" }}>
+            <div className="v2-kicker">For hiring</div>
+            <div className="v2-h3 mt-2">Hire with a challenge</div>
+            <p className="mt-2 font-semibold">Send candidates a free 5-minute AI task. See their actual work, not just a CV line.</p>
+          </Link>
+        </div>
+      </section>
+
+      {/* THE COURSE (V1) */}
+      <section className="v2-band">
+        <div className="v2-wrap v2-section">
+          <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
+            <h2 className="v2-h2">
+              Want the full course?
+              <br />
+              <span className="v2-accent-text">5 levels, 50 lessons.</span>
+            </h2>
+            <Link href="/placement" className="v2-btn v2-btn-primary">Find your level →</Link>
+          </div>
+          <div className="v2-rail mt-8 md:grid md:grid-cols-5 md:items-end md:overflow-visible">
+            {TRACK_DEFS.map((t, i) => (
+              <Link
+                key={t.slug}
+                href={`/track/${t.slug}`}
+                className="v2-card v2-fill v2-press flex w-[64vw] max-w-[240px] flex-col justify-between md:w-auto md:max-w-none"
+                style={{ ["--fill" as string]: LEVEL_COLORS[i], minHeight: 180 + i * 40 }}
+              >
+                <span className="v2-small">{t.modules.length} lessons</span>
+                <span>
+                  <span className="v2-display block text-5xl">0{i + 1}</span>
+                  <span className="v2-h3 mt-1 block">{t.title}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+          <p className="v2-muted mt-6 font-semibold">Finish a level, pass every check, and earn a certificate anyone can verify.</p>
+        </div>
+      </section>
+    </main>
+  );
+}

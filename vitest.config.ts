@@ -9,6 +9,6 @@ export default defineConfig({
   },
   test: {
     // Pure-logic unit tests only; exclude server modules that need Next runtime.
-    include: ["lib/core/**/*.test.ts"],
+    include: ["lib/core/**/*.test.ts", "lib/v2/**/*.test.ts"],
   },
 });
