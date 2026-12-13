@@ -1,9 +1,11 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { SESSION_COOKIE } from "@/lib/constants/session";
+import { readGeo } from "@/lib/server/geo";
 import {
   createSession,
   getSession,
+  setLocationIfMissing,
   touchSeen,
   type Session,
 } from "@/lib/server/db/sessions";
@@ -24,10 +26,15 @@ export async function getCurrentSession(): Promise<Session | null> {
   const session = existing ?? (await createSession(sid));
   // Throttle: only write last_seen_at if it was last set >5 minutes ago.
   if (
+    !existing ||
     !session.lastSeenAt ||
     Date.now() - session.lastSeenAt > 5 * 60 * 1000
   ) {
     touchSeen(sid).catch(() => {});
+    // Record location once (no-op when already known or not on Vercel).
+    readGeo()
+      .then((geo) => (geo ? setLocationIfMissing(sid, geo) : undefined))
+      .catch(() => {});
   }
   return session;
 }

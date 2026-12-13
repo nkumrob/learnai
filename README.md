@@ -85,6 +85,9 @@ types/shared/      # shared domain types
 | `OPENAI_MODEL` | no | `gpt-4o-mini` | Model used for seeding |
 | `DATABASE_URL` | no | `file:./learnai.db` | libsql/Turso connection |
 | `DATABASE_AUTH_TOKEN` | no | – | Turso auth token (hosted only) |
+| `RESEND_API_KEY` | no | – | Sends emails (sign-in links, partner replies) |
+| `PARTNER_INBOX` | no | – | Address that receives `/partners` inquiries; every inquiry is also saved in `partner_requests` |
+| `ADMIN_PASSWORD` | no | – | Turns on the private `/admin` dashboard (stats, signups, partner inquiries, CSV downloads) |
 
 ## Status
 
